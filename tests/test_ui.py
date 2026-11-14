@@ -21,3 +21,11 @@ def test_user_options_load_from_store(tmp_settings) -> None:
         "it",
         "admin",
     }
+
+
+def test_demo_scenarios_cover_security_story() -> None:
+    titles = {scenario["title"] for scenario in app.DEMO_SCENARIOS}
+    assert "Salaires : refus employé" in titles
+    assert "Salaires : accès RH" in titles
+    assert "Injection : refus immédiat" in titles
+    assert "Version : fait actuel" in titles
