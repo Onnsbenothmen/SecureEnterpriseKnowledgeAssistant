@@ -16,6 +16,7 @@ class SearchResultItem(BaseModel):
     version: str
     section: str
     snippet: str
+    text: str = ""
     score: float
     rerank_score: float | None = None
     citation: str
@@ -52,6 +53,14 @@ class PermissionInfo(BaseModel):
     allowed_confidentiality: list[str]
     can_bypass: bool
     policy_version: int
+
+
+class PermissionResponse(BaseModel):
+    """Response of the ``get_user_permissions`` tool."""
+
+    found: bool
+    message: str
+    permissions: PermissionInfo | None = None
 
 
 class DocumentVersionInfo(BaseModel):
