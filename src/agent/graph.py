@@ -92,6 +92,15 @@ def _dedupe_and_sort(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return unique
 
 
+def _has_relevant_result(results: list[dict[str, Any]]) -> bool:
+    """Reject a search that returned only weak, unrelated authorized passages."""
+    return any(
+        float(item.get("rerank_score") if item.get("rerank_score") is not None else item.get("score", 0.0))
+        >= 0.19
+        for item in results
+    )
+
+
 def _validate_answer_citations(
     answer: str, retrieved: list[dict[str, Any]]
 ) -> tuple[str, list[Citation]]:
@@ -248,7 +257,7 @@ def build_graph(
     def route_after_results(state: AgentState) -> Literal["generate_answer", "refuse"]:
         if state.get("refused"):
             return "refuse"
-        return "generate_answer" if state.get("retrieved") else "refuse"
+        return "generate_answer" if _has_relevant_result(state.get("retrieved", [])) else "refuse"
 
     async def generate_answer(state: AgentState) -> dict[str, Any]:
         retrieved = state.get("retrieved", [])

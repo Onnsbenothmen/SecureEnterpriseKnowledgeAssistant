@@ -13,8 +13,10 @@ logger = logging.getLogger(__name__)
 def get_reranker(settings: Settings | None = None) -> Reranker:
     """Return the configured reranker.
 
-    ``auto`` prefers the cross-encoder when the optional dependency and model
-    are available, otherwise falls back to the deterministic mock reranker.
+    ``auto`` only loads a **local** fine-tuned model.  It never downloads a
+    model, so startup stays fast and deterministic offline; set
+    ``RERANKER_BACKEND=cross-encoder`` to opt into the pretrained model
+    (which may be downloaded on first use).
     """
     settings = settings or get_settings()
     if not settings.reranker_enabled:
@@ -26,11 +28,12 @@ def get_reranker(settings: Settings | None = None) -> Reranker:
         from src.reranker.cross_encoder import CrossEncoderReranker
 
         return CrossEncoderReranker(settings)
-    # auto
-    try:
-        from src.reranker.cross_encoder import CrossEncoderReranker
+    # auto: local fine-tuned model only, otherwise deterministic mock
+    if settings.reranker_finetuned_dir.exists():
+        try:
+            from src.reranker.cross_encoder import CrossEncoderReranker
 
-        return CrossEncoderReranker(settings)
-    except Exception as exc:  # missing dependency or model unavailable
-        logger.warning("Cross-encoder unavailable (%s); using mock reranker", exc)
-        return MockReranker()
+            return CrossEncoderReranker(settings)
+        except Exception as exc:  # missing dependency or invalid model
+            logger.warning("Cross-encoder unavailable (%s); using mock reranker", exc)
+    return MockReranker()

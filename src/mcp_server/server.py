@@ -174,9 +174,30 @@ for _name, _tool in (
 TOOL_NAMES = ("search_documents", "get_user_permissions", "get_document_metadata")
 
 
+def _warm_up() -> None:
+    """Load the embedding backend before the MCP event loop starts.
+
+    Importing torch / sentence-transformers from inside a tool call can take
+    minutes (or stall) on Windows when the process is spawned by an MCP client.
+    Loading the cached embedder here keeps the first query fast; failures are
+    non-fatal because the hash fallback exists for offline environments.
+    """
+    settings = get_settings()
+    if settings.embedding_backend == "hash":
+        return
+    try:
+        from src.ingestion.embeddings import get_embedder
+
+        get_embedder(settings)
+        logger.info("Embedding backend warmed up: %s", settings.embedding_model)
+    except Exception:
+        logger.exception("Embedding warm-up failed; the first query may be slower")
+
+
 def main() -> None:
     """Run the MCP server over stdio."""
     logging.basicConfig(level=get_settings().log_level)
+    _warm_up()
     mcp.run(transport="stdio")
 
 

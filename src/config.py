@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     embedding_batch_size: int = 32
 
     # -------------------------------------------------------------- reranker
-    reranker_backend: Literal["auto", "mock", "cross-encoder"] = "auto"
+    reranker_backend: Literal["auto", "mock", "cross-encoder"] = "mock"
     reranker_enabled: bool = True
     reranker_model: str = "BAAI/bge-reranker-base"
     reranker_finetuned_dir: Path = Field(default=PROJECT_ROOT / "models" / "reranker-finetuned")

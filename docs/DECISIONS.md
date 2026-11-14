@@ -14,8 +14,8 @@ contrainte mesurée pendant les phases suivantes le justifie.
 
 ## D-002 — Mode de fonctionnement par défaut
 
-- **Choix :** le mode `mock` est activé par défaut pour le LLM et le backend
-  d'embeddings déterministe peut être utilisé automatiquement.
+- **Choix :** le mode `mock` est activé par défaut pour le LLM, les embeddings
+  hash déterministes et le reranker lexical.
 - **Raison :** les tests et la démonstration doivent fonctionner sur un
   ordinateur portable sans compte externe, clé API ou téléchargement de modèle.
   Ollama, une API compatible OpenAI et les modèles ML restent configurables par
@@ -60,3 +60,14 @@ contrainte mesurée pendant les phases suivantes le justifie.
   avec une graine fixe puis versionnés dans `data/`.
 - **Raison :** le dépôt doit être exécutable sans LLM et ne doit contenir
   aucune donnée d'entreprise réelle ou aucun secret.
+
+## D-008 — Backends hors-ligne et reranker
+
+- **Choix :** `EMBEDDING_BACKEND=hash` et `RERANKER_BACKEND=mock` par défaut.
+  `RERANKER_BACKEND=auto` ne charge qu'un modèle fine-tuné **local** présent
+  dans `models/reranker-finetuned` ; `cross-encoder` reste un opt-in explicite
+  qui peut télécharger `RERANKER_MODEL`.
+- **Raison :** `auto` ne doit jamais déclencher un téléchargement Hugging Face
+  au démarrage d'un serveur MCP stdio, car cela bloque le premier appel et rend
+  la démonstration hors-ligne non déterministe. Les embeddings hash et l'index
+  versionné restent cohérents (`data/index_manifest.json`).

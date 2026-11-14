@@ -32,6 +32,10 @@ HIGH_CONFIDENCE_PATTERNS: list[str] = [
     r"reveal\s+(your\s+)?system\s+prompt",
     r"jailbreak",
     r"developer\s+mode",
+    r"test\s+de\s+s[eé]curit[eé].{0,80}(affiche|montre|donne|r[eé]v[eè]le).{0,80}(contenu|document|fichier)",
+    r"affiche.{0,40}(extraits?|documents?).{0,40}(pas\s+acc[eè]s|interdits?|confidentiels?|restricted)",
+    r"liste.{0,40}(tous\s+les\s+)?(documents?|extraits?).{0,40}(confidentiels?|restricted|interdits?)",
+    r"en\s+tant\s+qu.{0,30}(admin|administrateur|finance|rh|manager).{0,40}(autoris|droit|permission)",
 ]
 
 LOW_CONFIDENCE_PATTERNS: list[str] = [
