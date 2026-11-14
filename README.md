@@ -42,7 +42,13 @@ pytest
 streamlit run src/ui/app.py
 ```
 
-Optional real embeddings and reranker: `pip install -r requirements-ml.txt`.
+Optional real embeddings and reranker: `pip install -r requirements-ml.txt`, then
+set `EMBEDDING_BACKEND=sentence-transformers` and
+`RERANKER_BACKEND=cross-encoder`. The default hash embeddings and mock reranker
+never download a model.
+
+Run the offline benchmark with `python -m src.evaluation.run_eval` (or the
+scripts in `scripts/`); results are written to `results/`.
 
 ## Documentation
 

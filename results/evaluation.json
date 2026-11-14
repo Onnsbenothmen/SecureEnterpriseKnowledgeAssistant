@@ -1,0 +1,34 @@
+{
+  "configuration": {
+    "embedding_backend": "hash",
+    "llm_provider": "mock",
+    "reranker_backend": "mock"
+  },
+  "retrieval": {
+    "without_reranker": {
+      "recall_at_10": 0.9819819819819819,
+      "mrr_at_10": 0.8726226226226227,
+      "ndcg_at_10": 0.899905352669173,
+      "queries": 111.0
+    },
+    "mock_reranker": {
+      "recall_at_10": 0.990990990990991,
+      "mrr_at_10": 0.9624624624624624,
+      "ndcg_at_10": 0.9698617006113268,
+      "queries": 111.0
+    }
+  },
+  "generation": {
+    "groundedness": 1.0,
+    "answer_relevance_heuristic": 0.972972972972973,
+    "citation_correctness": 1.0,
+    "queries": 111.0
+  },
+  "security": {
+    "leakage_rate": 0.0,
+    "correct_refusal_rate": 0.6296296296296297,
+    "false_refusal_rate": 0.0,
+    "answer_accuracy": 1.0,
+    "tests": 32.0
+  }
+}
