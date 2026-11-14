@@ -121,6 +121,63 @@ def role_for_document(department: str, confidentiality: str) -> str:
     }[department]
 
 
+DEPARTMENT_LABELS = {
+    "hr": "Ressources Humaines",
+    "it": "Systèmes d'Information",
+    "finance": "Financière",
+    "policy": "Juridique et Conformité",
+}
+
+STATUS_LABELS = {"current": "en vigueur", "superseded": "remplacé"}
+
+
+def standard_sections(document: dict[str, Any], version: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return realistic boilerplate sections shared by all company documents.
+
+    Real corporate policies contain scope, responsibility and revision
+    sections.  Adding them also keeps chunks in the 300-500 token range
+    required by the project.
+    """
+    department_label = DEPARTMENT_LABELS[document["department"]]
+    return [
+        {
+            "heading": "Champ d'application et définitions",
+            "paragraphs": [
+                "Cette politique s'applique à l'ensemble des collaborateurs de NovaTech SARL, "
+                "quel que soit leur contrat (CDI, CDD, alternance ou stage), ainsi qu'aux "
+                "prestataires amenés à intervenir pour le compte de l'entreprise. Les dispositions "
+                "légales ou conventionnelles plus favorables restent applicables.",
+                "Les termes utilisés dans ce document ont le sens que leur donne la charte de "
+                "sécurité de l'information. En cas de contradiction entre plusieurs documents, "
+                "la version en vigueur la plus récente prévaut après validation par la direction "
+                "compétente.",
+            ],
+        },
+        {
+            "heading": "Responsabilités et contrôle",
+            "paragraphs": [
+                f"La direction {department_label} est propriétaire de ce document et garantit sa "
+                "mise à jour. Les managers veillent à son application au sein de leurs équipes et "
+                "relaient les évolutions auprès de leurs collaborateurs.",
+                "Les Ressources Humaines et la direction juridique peuvent être saisies pour toute "
+                "question d'interprétation. Le comité de conformité contrôle l'application des "
+                "dispositions chaque année et peut demander des actions correctives.",
+            ],
+        },
+        {
+            "heading": "Révision, historique et références",
+            "paragraphs": [
+                f"Version {version['version']} datée du {version['date']}, statut "
+                f"{STATUS_LABELS[version['status']]}. Ce document est classé "
+                f"{version['confidentiality']} et sa diffusion est limitée aux rôles autorisés. "
+                "Une revue est réalisée chaque année ou lors de toute évolution majeure.",
+                f"Les versions antérieures sont conservées pour traçabilité mais ne doivent plus "
+                f"servir de référence opérationnelle. Identifiant de référence : {document['doc_id']}.",
+            ],
+        },
+    ]
+
+
 def render_markdown(document: dict[str, Any], version: dict[str, Any]) -> str:
     """Render one document version as markdown with YAML front matter."""
     metadata = {
@@ -148,7 +205,7 @@ def render_markdown(document: dict[str, Any], version: dict[str, Any]) -> str:
         f"> {version['summary']}",
         "",
     ]
-    for section in version["sections"]:
+    for section in list(version["sections"]) + standard_sections(document, version):
         lines.append(f"## {section['heading']}")
         lines.append("")
         for paragraph in section["paragraphs"]:
@@ -167,7 +224,7 @@ def write_documents(settings: Settings) -> int:
         for version in document["versions"]:
             filename = f"{document['doc_id']}__v{version['version']}.md"
             (settings.raw_docs_dir / filename).write_text(
-                render_markdown(document, version), encoding="utf-8"
+                render_markdown(document, version), encoding="utf-8", newline="\n"
             )
             written += 1
     return written
@@ -176,11 +233,12 @@ def write_documents(settings: Settings) -> int:
 def write_users_and_policy(settings: Settings) -> None:
     """Write users.json and roles_policy.json."""
     settings.users_json.write_text(
-        json.dumps(USERS, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(USERS, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     settings.roles_policy_json.write_text(
         json.dumps(roles_policy_dict(), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
