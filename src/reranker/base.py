@@ -81,7 +81,7 @@ class MockReranker:
             overlap = len(query_tokens & hit_tokens) / (len(query_tokens) or 1)
             # Normalise the vector score from [-1, 1] to [0, 1].
             vector = (hit.score + 1.0) / 2.0
-            score = 0.7 * vector + 0.3 * overlap
+            score = 0.1 * vector + 0.9 * overlap
             scored.append((score, hit))
         scored.sort(key=lambda item: item[0], reverse=True)
         selected = scored[:top_k] if top_k else scored
