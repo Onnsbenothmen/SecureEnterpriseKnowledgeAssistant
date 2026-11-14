@@ -75,4 +75,5 @@ src/ui/                  Streamlit application
 tests/                   pytest suite (permissions, MCP, leakage, ...)
 ```
 
-Architecture diagram and detailed run commands are added in Phase 9.
+Architecture diagrams, the technical report and the demo scenario are in
+`docs/ARCHITECTURE.md`, `docs/REPORT.md` and `docs/DEMO_SCRIPT.md`.
