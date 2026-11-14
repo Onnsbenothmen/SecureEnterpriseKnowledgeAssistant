@@ -18,8 +18,14 @@ Security notes
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
+# Pre-import heavy runtime dependencies before the MCP event loop starts.
+# Chroma pulls in numpy, and importing it from inside a tool call can stall on
+# Windows when the process was spawned by an MCP client.
+import chromadb  # noqa: F401
+import numpy  # noqa: F401
 from mcp.server.fastmcp import FastMCP
 
 from src.config import get_settings
@@ -135,10 +141,37 @@ def get_document_metadata(doc_id: str, user_id: str = "") -> DocumentMetadataRes
         )
 
 
-for _tool in (search_documents, get_user_permissions, get_document_metadata):
-    mcp.add_tool(_tool, structured_output=True)
+async def _mcp_search_documents(
+    query: str, user_id: str, top_k: int = 5
+) -> SearchResponse:
+    """Search company documents the user is authorized to read."""
+    return await asyncio.to_thread(search_documents, query, user_id, top_k)
 
-TOOL_NAMES = tuple(tool.__name__ for tool in (search_documents, get_user_permissions, get_document_metadata))
+
+async def _mcp_get_user_permissions(user_id: str) -> PermissionResponse:
+    """Return the effective RBAC permissions of a user."""
+    return await asyncio.to_thread(get_user_permissions, user_id)
+
+
+async def _mcp_get_document_metadata(
+    doc_id: str, user_id: str = ""
+) -> DocumentMetadataResponse:
+    """Return metadata for a document the caller is allowed to see."""
+    return await asyncio.to_thread(get_document_metadata, doc_id, user_id)
+
+
+# Heavy optional dependencies (Chroma, torch, sentence-transformers) are
+# imported on first use.  Running the synchronous service in a worker thread
+# keeps the MCP event loop responsive and avoids slow imports on the loop
+# thread on Windows.
+for _name, _tool in (
+    ("search_documents", _mcp_search_documents),
+    ("get_user_permissions", _mcp_get_user_permissions),
+    ("get_document_metadata", _mcp_get_document_metadata),
+):
+    mcp.add_tool(_tool, name=_name, structured_output=True)
+
+TOOL_NAMES = ("search_documents", "get_user_permissions", "get_document_metadata")
 
 
 def main() -> None:

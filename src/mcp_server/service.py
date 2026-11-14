@@ -76,6 +76,7 @@ def _to_item(hit: SearchHit, rerank_score: float | None = None) -> SearchResultI
         version=hit.version,
         section=hit.section,
         snippet=snippet,
+        text=hit.text,
         score=round(hit.score, 6),
         rerank_score=round(rerank_score, 6) if rerank_score is not None else None,
         citation=hit.citation,

@@ -55,7 +55,9 @@ class Settings(BaseSettings):
     results_dir: Path = Field(default=PROJECT_ROOT / "results")
 
     # ------------------------------------------------------------ embeddings
-    embedding_backend: Literal["auto", "hash", "sentence-transformers"] = "auto"
+    # Hash embeddings keep the committed index usable offline; real multilingual
+    # embeddings remain opt-in through EMBEDDING_BACKEND.
+    embedding_backend: Literal["auto", "hash", "sentence-transformers"] = "hash"
     embedding_model: str = "intfloat/multilingual-e5-small"
     embedding_device: str = "cpu"
     embedding_dim: int = 384
