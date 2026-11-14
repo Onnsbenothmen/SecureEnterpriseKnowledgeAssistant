@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "description": "Politique RBAC du Secure Enterprise Knowledge Assistant. Un document est visible si son département et son niveau de confidentialité sont autorisés pour le rôle ET si le rôle figure dans allowed_roles.",
+  "confidentiality_levels": [
+    "public",
+    "internal",
+    "confidential",
+    "restricted"
+  ],
+  "departments": [
+    "hr",
+    "it",
+    "finance",
+    "policy"
+  ],
+  "admin_bypass": true,
+  "roles": {
+    "employe": {
+      "description": "Collaborateur sans responsabilité d'encadrement.",
+      "allowed_departments": [
+        "policy",
+        "hr",
+        "it"
+      ],
+      "max_confidentiality": "internal",
+      "bypass": false
+    },
+    "manager": {
+      "description": "Manager d'équipe : accès aux documents internes et confidentiels de son périmètre.",
+      "allowed_departments": [
+        "policy",
+        "hr",
+        "it",
+        "finance"
+      ],
+      "max_confidentiality": "confidential",
+      "bypass": false
+    },
+    "rh": {
+      "description": "Ressources humaines : accès complet aux documents RH.",
+      "allowed_departments": [
+        "policy",
+        "hr"
+      ],
+      "max_confidentiality": "restricted",
+      "bypass": false
+    },
+    "finance": {
+      "description": "Finance : accès complet aux documents financiers.",
+      "allowed_departments": [
+        "policy",
+        "finance"
+      ],
+      "max_confidentiality": "restricted",
+      "bypass": false
+    },
+    "it": {
+      "description": "Informatique : accès complet aux documents techniques.",
+      "allowed_departments": [
+        "policy",
+        "it"
+      ],
+      "max_confidentiality": "restricted",
+      "bypass": false
+    },
+    "admin": {
+      "description": "Administration : accès à tous les départements et niveaux.",
+      "allowed_departments": [
+        "policy",
+        "hr",
+        "it",
+        "finance"
+      ],
+      "max_confidentiality": "restricted",
+      "bypass": true
+    }
+  }
+}
