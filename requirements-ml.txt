@@ -1,0 +1,5 @@
+# Optional ML stack: real multilingual embeddings and cross-encoder reranker.
+# Not required for the mock/demo mode or the automated tests.
+sentence-transformers>=3.0
+scikit-learn>=1.4
+matplotlib>=3.8

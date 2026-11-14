@@ -1,0 +1,25 @@
+# Core runtime (CPU friendly). Python 3.11+.
+langchain>=0.3
+langchain-core>=0.3
+langgraph>=0.2
+langchain-mcp-adapters>=0.1
+mcp>=1.0
+chromadb>=0.5
+pydantic>=2.6
+pydantic-settings>=2.2
+python-dotenv>=1.0
+requests>=2.31
+streamlit>=1.40
+numpy>=1.26
+pyyaml>=6.0
+
+# Testing
+pytest>=8.0
+pytest-asyncio>=0.24
+
+# Evaluation plots
+matplotlib>=3.8
+scikit-learn>=1.4
+
+# Optional ML extras (embeddings + reranker). Large download on first run.
+# Install with: pip install -r requirements-ml.txt

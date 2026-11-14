@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Secrets / local config
+.env
+.env.local
+
+# Vector store (rebuild with `python -m src.ingestion.pipeline`)
+data/chroma/
+
+# SQLite runtime DB (rebuilt from users.json)
+data/users.sqlite3
+data/*.sqlite3-journal
+
+# Generated model weights (keep the folder, not the blobs)
+models/**/*.bin
+models/**/*.safetensors
+models/**/*.pt
+models/**/*.onnx
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log
+logs/
