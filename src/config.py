@@ -87,6 +87,7 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------- retrieval
     collection_name: str = "knowledge"
+    audit_log_enabled: bool = True
     chunk_size_tokens: int = 420
     chunk_overlap_tokens: int = 60
     default_top_k: int = 6
