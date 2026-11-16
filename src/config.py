@@ -45,8 +45,10 @@ class Settings(BaseSettings):
     # ---------------------------------------------------------------- paths
     data_dir: Path = Field(default=PROJECT_ROOT / "data")
     raw_docs_dir: Path = Field(default=PROJECT_ROOT / "data" / "raw_docs")
+    real_docs_dir: Path = Field(default=PROJECT_ROOT / "data")
+    metadata_json: Path = Field(default=PROJECT_ROOT / "data" / "metadata.json")
     eval_dir: Path = Field(default=PROJECT_ROOT / "data" / "eval")
-    chroma_dir: Path = Field(default=PROJECT_ROOT / "data" / "chroma")
+    chroma_dir: Path = Field(default=PROJECT_ROOT / "chroma_db")
     users_json: Path = Field(default=PROJECT_ROOT / "data" / "users.json")
     roles_policy_json: Path = Field(default=PROJECT_ROOT / "data" / "roles_policy.json")
     users_db_path: Path = Field(default=PROJECT_ROOT / "data" / "users.sqlite3")
@@ -88,13 +90,19 @@ class Settings(BaseSettings):
     judge_model: str = ""
 
     # ------------------------------------------------------------- retrieval
+    # The short French corpus is the default for demos; public PDFs remain
+    # available by setting DOCUMENT_SOURCE=real.
+    document_source: Literal["real", "synthetic"] = "synthetic"
     collection_name: str = "knowledge"
     audit_log_enabled: bool = True
     chunk_size_tokens: int = 420
     chunk_overlap_tokens: int = 60
+    chunk_size_chars: int = 800
+    chunk_overlap_chars: int = 150
     default_top_k: int = 6
     fetch_k: int = 20
     max_top_k: int = 20
+    answer_min_score: float = 0.5
     default_status: Literal["current", "superseded", "all"] = "current"
 
     # ------------------------------------------------------------------- mcp
@@ -107,11 +115,13 @@ class Settings(BaseSettings):
     random_seed: int = 42
 
     @model_validator(mode="after")
-    def _resolve_paths(self) -> "Settings":
+    def _resolve_paths(self) -> Settings:
         """Make every relative path absolute relative to the project root."""
         for name in (
             "data_dir",
             "raw_docs_dir",
+            "real_docs_dir",
+            "metadata_json",
             "eval_dir",
             "chroma_dir",
             "users_json",
@@ -131,13 +141,13 @@ class Settings(BaseSettings):
         """Create directories required at runtime (idempotent)."""
         for directory in (
             self.data_dir,
-            self.raw_docs_dir,
-            self.eval_dir,
+            self.real_docs_dir,
             self.chroma_dir,
             self.models_dir,
             self.results_dir,
         ):
             directory.mkdir(parents=True, exist_ok=True)
+        self.metadata_json.parent.mkdir(parents=True, exist_ok=True)
 
 
 @lru_cache(maxsize=1)
