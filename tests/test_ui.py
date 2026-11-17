@@ -26,7 +26,7 @@ def test_user_options_load_from_store(tmp_settings) -> None:
 
 def test_demo_scenarios_cover_security_story() -> None:
     titles = {scenario["title"] for scenario in app.DEMO_SCENARIOS}
-    assert "Budget : refus employé" in titles
-    assert "Budget : accès Finance" in titles
+    assert "Banque mondiale : refus employé" in titles
+    assert "Banque mondiale : accès RH" in titles
     assert "Injection : refus immédiat" in titles
-    assert "VPN : réponse autorisée" in titles
+    assert "NIST : réponse autorisée" in titles

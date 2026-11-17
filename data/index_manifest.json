@@ -1,11 +1,115 @@
 {
+  "source": "real",
   "collection_name": "knowledge",
-  "embedder": "hash:384",
+  "embedder": "sentence-transformers:intfloat/multilingual-e5-small",
   "embedding_dim": 384,
-  "document_files": 56,
-  "logical_documents": 48,
-  "chunks": 57,
-  "chunk_size_tokens": 420,
-  "chunk_overlap_tokens": 60,
-  "chroma_dir": "C:\\Users\\Ons\\Desktop\\Secure-Enterprise-Knowledge-Assistant\\data\\chroma"
+  "document_files": 5,
+  "logical_documents": 5,
+  "pages": 261,
+  "chunks": 1110,
+  "chunk_size_chars": 800,
+  "chunk_overlap_chars": 150,
+  "chunk_size_tokens": null,
+  "chunk_overlap_tokens": null,
+  "failed_documents": [],
+  "missing_metadata": {
+    "world-bank-hr-policy-and-staff-disclosures": [
+      "document_id",
+      "source_url",
+      "file_type",
+      "confidentiality",
+      "page_count",
+      "owner",
+      "date",
+      "status"
+    ],
+    "nist-cybersecurity-framework-2-0": [
+      "document_id",
+      "source_url",
+      "file_type",
+      "confidentiality",
+      "page_count",
+      "owner",
+      "date",
+      "status"
+    ],
+    "nist-quick-start-cybersecurity-framework": [
+      "document_id",
+      "source_url",
+      "file_type",
+      "confidentiality",
+      "page_count",
+      "owner",
+      "date",
+      "status"
+    ],
+    "eu-commission-economic-financial-affairs-annual-report-2025": [
+      "document_id",
+      "source_url",
+      "file_type",
+      "confidentiality",
+      "page_count",
+      "owner",
+      "date",
+      "status"
+    ],
+    "engie-code-de-conduite-ethique-fr": [
+      "document_id",
+      "source_url",
+      "file_type",
+      "confidentiality",
+      "page_count",
+      "owner",
+      "date",
+      "status"
+    ]
+  },
+  "documents": [
+    {
+      "doc_id": "world-bank-hr-policy-and-staff-disclosures",
+      "source_file": "world_bank_hr_policy_and_staff_disclosures.pdf",
+      "title": "World Bank Group - Human Resources Policy and Staff Disclosures",
+      "department": "hr",
+      "version": "1.0",
+      "pages": 110,
+      "checksum_sha256": "4ed235dc881908272631b50ab90d6284c4c0f5939072ed7db7ceabf9bc60581a"
+    },
+    {
+      "doc_id": "nist-cybersecurity-framework-2-0",
+      "source_file": "nist_cybersecurity_framework_2_0.pdf",
+      "title": "NIST Cybersecurity Framework 2.0",
+      "department": "it",
+      "version": "1.0",
+      "pages": 32,
+      "checksum_sha256": "3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c"
+    },
+    {
+      "doc_id": "nist-quick-start-cybersecurity-framework",
+      "source_file": "nist_quick_start_cybersecurity_framework.pdf",
+      "title": "NIST Getting Started with the Cybersecurity Framework - SP 1271",
+      "department": "it",
+      "version": "1.0",
+      "pages": 3,
+      "checksum_sha256": "f3b4436626b87fceb12cde8dd29da7432254821e3e2753103fe3500dd1f6e17d"
+    },
+    {
+      "doc_id": "eu-commission-economic-financial-affairs-annual-report-2025",
+      "source_file": "eu_commission_economic_financial_affairs_annual_report_2025.pdf",
+      "title": "European Commission - DG Economic and Financial Affairs Annual Activity Report 2025",
+      "department": "finance",
+      "version": "1.0",
+      "pages": 82,
+      "checksum_sha256": "6d6867c21835ca7d13654669f7cde86a53617dd23ca45bfad15539c7a79f9a7d"
+    },
+    {
+      "doc_id": "engie-code-de-conduite-ethique-fr",
+      "source_file": "engie_code_de_conduite_ethique_fr.pdf",
+      "title": "ENGIE - Code de conduite éthique (French)",
+      "department": "policy",
+      "version": "1.0",
+      "pages": 34,
+      "checksum_sha256": "e6b21ed9462879fcdef9cfd6f67cefdb4585f360cd757311e9b2f27772128c41"
+    }
+  ],
+  "chroma_dir": "C:\\Users\\Ons\\Desktop\\Secure-Enterprise-Knowledge-Assistant\\chroma_db"
 }
