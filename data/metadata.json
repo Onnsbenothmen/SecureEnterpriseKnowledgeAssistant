@@ -1,0 +1,82 @@
+[
+  {
+    "filename": "hr/world_bank_hr_policy_and_staff_disclosures.pdf",
+    "department": "HR",
+    "title": "World Bank Group - Human Resources Policy and Staff Disclosures",
+    "url": "https://documents1.worldbank.org/curated/en/099615002082414748/pdf/IDU13d57f7f015e6b141071a7a9153354f5df9ca.pdf",
+    "format": "pdf",
+    "access": "public",
+    "local_path": "data/hr/world_bank_hr_policy_and_staff_disclosures.pdf",
+    "downloaded": true,
+    "download_date": "2026-11-16",
+    "allowed_roles": [
+      "Admin",
+      "HR"
+    ],
+    "version": 1
+  },
+  {
+    "filename": "it/nist_cybersecurity_framework_2_0.pdf",
+    "department": "IT",
+    "title": "NIST Cybersecurity Framework 2.0",
+    "url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=957258",
+    "format": "pdf",
+    "access": "public",
+    "local_path": "data/it/nist_cybersecurity_framework_2_0.pdf",
+    "downloaded": true,
+    "download_date": "2026-11-16",
+    "allowed_roles": [
+      "Admin",
+      "IT"
+    ],
+    "version": 1
+  },
+  {
+    "filename": "it/nist_quick_start_cybersecurity_framework.pdf",
+    "department": "IT",
+    "title": "NIST Getting Started with the Cybersecurity Framework - SP 1271",
+    "url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=932713",
+    "format": "pdf",
+    "access": "public",
+    "local_path": "data/it/nist_quick_start_cybersecurity_framework.pdf",
+    "downloaded": true,
+    "download_date": "2026-11-16",
+    "allowed_roles": [
+      "Admin",
+      "IT"
+    ],
+    "version": 1
+  },
+  {
+    "filename": "finance/eu_commission_economic_financial_affairs_annual_report_2025.pdf",
+    "department": "Finance",
+    "title": "European Commission - DG Economic and Financial Affairs Annual Activity Report 2025",
+    "url": "https://commission.europa.eu/document/download/3b3bcb92-e518-489b-8895-33065fc85f7d_en?filename=ecfin_aar_2025_en.pdf",
+    "format": "pdf",
+    "access": "public",
+    "local_path": "data/finance/eu_commission_economic_financial_affairs_annual_report_2025.pdf",
+    "downloaded": true,
+    "download_date": "2026-11-16",
+    "allowed_roles": [
+      "Admin",
+      "Finance"
+    ],
+    "version": 1
+  },
+  {
+    "filename": "general/engie_code_de_conduite_ethique_fr.pdf",
+    "department": "General",
+    "title": "ENGIE - Code de conduite éthique (French)",
+    "url": "https://www.engie.com/app/uploads/2026/03/ENGIE_Code-de-conduite-ethique_FR.pdf",
+    "format": "pdf",
+    "access": "public",
+    "local_path": "data/general/engie_code_de_conduite_ethique_fr.pdf",
+    "downloaded": true,
+    "download_date": "2026-11-16",
+    "allowed_roles": [
+      "Admin",
+      "General"
+    ],
+    "version": 1
+  }
+]

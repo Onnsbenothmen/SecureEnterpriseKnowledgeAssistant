@@ -65,6 +65,14 @@ def _effective_status(query: str, requested: str | None) -> str:
     return resolve_status_filter(None, None)
 
 
+def _page_number(hit: SearchHit) -> int | None:
+    value = hit.metadata.get("page_number")
+    try:
+        return int(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _to_item(hit: SearchHit, rerank_score: float | None = None) -> SearchResultItem:
     snippet = hit.text.strip()
     if len(snippet) > 360:
@@ -84,6 +92,7 @@ def _to_item(hit: SearchHit, rerank_score: float | None = None) -> SearchResultI
         confidentiality=str(hit.metadata.get("confidentiality", "")),
         status=str(hit.metadata.get("status", "")),
         date=str(hit.metadata.get("date", "")),
+        page_number=_page_number(hit),
     )
 
 

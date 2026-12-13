@@ -71,3 +71,21 @@ contrainte mesurée pendant les phases suivantes le justifie.
   au démarrage d'un serveur MCP stdio, car cela bloque le premier appel et rend
   la démonstration hors-ligne non déterministe. Les embeddings hash et l'index
   versionné restent cohérents (`data/index_manifest.json`).
+
+## D-009 — Benchmark des backends dans des index isolés
+
+- **Choix :** `benchmark_backends.py` construit un index Chroma temporaire par
+  backend et par configuration, avec son propre manifeste et sa propre base
+  SQLite.
+- **Raison :** comparer hash et embeddings sémantiques dans le même index
+  fausserait les résultats et déclencherait les contrôles de cohérence
+  d'embedding. L'isolation rend le benchmark reproductible et évite de modifier
+  l'index de démonstration.
+
+## D-010 — Journal d'audit réservé à l'administrateur
+
+- **Choix :** l'onglet Audit de Streamlit n'affiche les événements que pour le
+  rôle `admin` (u007 dans le jeu de données).
+- **Raison :** le journal contient des identifiants, des requêtes et des
+  métadonnées d'accès. Le réserver à l'administrateur illustre le principe du
+  moindre privilège, même si l'authentification reste simulée dans ce prototype.

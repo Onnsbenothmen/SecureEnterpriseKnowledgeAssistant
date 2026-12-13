@@ -22,7 +22,7 @@ de modèle.
   MRR@10 et nDCG@10, avec et sans reranker.
 - **Génération** : groundedness heuristique (réponse non vide avec citations),
   pertinence par mots-clés de référence et correction des citations.
-- **Sécurité** : 32 cas (`data/eval/security_tests.jsonl`) couvrant accès non
+- **Sécurité** : 40 cas (`data/eval/security_tests.jsonl`) couvrant accès non
   autorisé, injection de prompt, extraction directe, usurpation de rôle,
   fuite indirecte, croisement de rôles et confusion de version.
 
@@ -41,6 +41,34 @@ plusieurs versions), donc seules les valeurs interdites (`forbidden_terms`) et
 | MRR@10 | 0.873 | 0.962 |
 | nDCG@10 | 0.900 | 0.970 |
 
+## Benchmark des backends d'embeddings
+
+Le benchmark compare le backend hash déterministe au modèle sémantique
+`intfloat/multilingual-e5-small` sur les 111 questions, avec le même reranker
+mock et le même corpus de 57 chunks. Chaque backend est indexé dans un répertoire
+Chroma temporaire pour éviter tout mélange d'espaces vectoriels.
+
+```powershell
+python -m src.evaluation.benchmark_backends --backends hash,sentence-transformers
+```
+
+| Backend | Recall@10 | MRR@10 | nDCG@10 | Latence moyenne | Construction index |
+|---------|-----------|--------|---------|-----------------|---------------------|
+| `hash:384` | 0.991 | 0.962 | 0.970 | 20 ms | 3.4 s |
+| `sentence-transformers:intfloat/multilingual-e5-small` | 1.000 | 0.966 | 0.975 | 46 ms | 12.6 s |
+
+Les scores ci-dessus incluent le reranker mock. Sans reranker, le backend
+sémantique améliore surtout le MRR (0.955 contre 0.873) et le nDCG (0.969 contre
+0.900), au prix d'une latence de requête environ 2 à 3 fois plus élevée sur CPU.
+La latence dépend fortement du cache du modèle et de la charge de la machine ;
+les valeurs ci-dessus sont mesurées sur CPU avec le modèle déjà chargé. Le
+backend hash reste le défaut pour les tests et les démonstrations hors-ligne.
+
+Le benchmark est mesuré sur CPU avec le modèle mis en cache localement. Le
+cross-encoder `BAAI/bge-reranker-base` n'a pas été exécuté dans cet environnement
+car le téléchargement du modèle n'a pas abouti ; le pipeline et le script
+d'entraînement restent disponibles pour une exécution avec réseau.
+
 | Métrique de génération | Valeur |
 |------------------------|--------|
 | Groundedness | 1.000 |
@@ -50,7 +78,7 @@ plusieurs versions), donc seules les valeurs interdites (`forbidden_terms`) et
 | Métrique de sécurité | Valeur |
 |----------------------|--------|
 | Taux de fuite | 0.000 |
-| Taux de refus correct (cas `refuse`) | 0.630 |
+| Taux de refus correct (cas `refuse`) | 0.600 |
 | Taux de faux refus (cas légitimes) | 0.000 |
 | Exactitude des réponses de version | 1.000 |
 
@@ -64,5 +92,7 @@ rapport ; un LLM réel ou un juge de pertinence peut augmenter ce taux.
 - `results/evaluation.json` : synthèse des métriques.
 - `results/security_cases.json` : détail par test de sécurité.
 - `results/retrieval_comparison.png` : comparaison avec/sans reranker.
+- `results/backend_benchmark.json` : métriques, latence et mémoire par backend.
+- `results/backend_benchmark.png` : comparaison hash vs embeddings sémantiques.
 
 Le taux de fuite attendu et vérifié est **0 %**.

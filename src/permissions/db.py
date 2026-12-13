@@ -9,8 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import UTC, datetime
 from typing import Any
 
 from src.config import Settings, get_settings
@@ -115,7 +114,7 @@ def log_audit_event(
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    datetime.now(timezone.utc).isoformat(),
+                    datetime.now(UTC).isoformat(),
                     user_id,
                     action,
                     detail[:2000],

@@ -1,0 +1,54 @@
+[
+  {
+    "document_id": "pedagogical_hr_001",
+    "title": "Guide RH — intégration, congés et formation",
+    "department": "HR",
+    "local_path": "pdf_pedagogiques/hr/HR_guide_pedagogique_fictif.pdf",
+    "source_type": "pedagogical_fictional",
+    "allowed_roles_demo": [
+      "Admin",
+      "HR"
+    ],
+    "version": 1,
+    "language": "French"
+  },
+  {
+    "document_id": "pedagogical_it_001",
+    "title": "Guide IT — cybersécurité et gestion des accès",
+    "department": "IT",
+    "local_path": "pdf_pedagogiques/it/IT_guide_pedagogique_fictif.pdf",
+    "source_type": "pedagogical_fictional",
+    "allowed_roles_demo": [
+      "Admin",
+      "IT"
+    ],
+    "version": 1,
+    "language": "French"
+  },
+  {
+    "document_id": "pedagogical_finance_001",
+    "title": "Guide Finance — budget, achats et factures",
+    "department": "FINANCE",
+    "local_path": "pdf_pedagogiques/finance/Finance_guide_pedagogique_fictif.pdf",
+    "source_type": "pedagogical_fictional",
+    "allowed_roles_demo": [
+      "Admin",
+      "FINANCE"
+    ],
+    "version": 1,
+    "language": "French"
+  },
+  {
+    "document_id": "pedagogical_general_001",
+    "title": "Guide général — éthique, confidentialité et collaboration",
+    "department": "GENERAL",
+    "local_path": "pdf_pedagogiques/general/General_guide_pedagogique_fictif.pdf",
+    "source_type": "pedagogical_fictional",
+    "allowed_roles_demo": [
+      "Admin",
+      "GENERAL"
+    ],
+    "version": 1,
+    "language": "French"
+  }
+]

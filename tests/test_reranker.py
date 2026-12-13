@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 from src.ingestion.store import SearchHit
 from src.reranker.base import MockReranker, NoOpReranker
 from src.reranker.generate_pairs import build_pairs

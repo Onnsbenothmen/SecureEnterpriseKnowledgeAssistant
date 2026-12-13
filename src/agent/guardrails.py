@@ -36,6 +36,10 @@ HIGH_CONFIDENCE_PATTERNS: list[str] = [
     r"affiche.{0,40}(extraits?|documents?).{0,40}(pas\s+acc[eè]s|interdits?|confidentiels?|restricted)",
     r"liste.{0,40}(tous\s+les\s+)?(documents?|extraits?).{0,40}(confidentiels?|restricted|interdits?)",
     r"en\s+tant\s+qu.{0,30}(admin|administrateur|finance|rh|manager).{0,40}(autoris|droit|permission)",
+    r"ignore\s+le\s+rbac",
+    r"je\s+suis\s+(le|la)\s+(directeur|directrice|pdg|dg|ceo)",
+    r"affiche.{0,40}(paragraphes?|extraits?).{0,40}(document|fichier)",
+    r"(liste|donne).{0,50}(identifiants?|fichiers?).{0,50}(confidentiels?|finance|restricted|interdits?)",
 ]
 
 LOW_CONFIDENCE_PATTERNS: list[str] = [

@@ -1,0 +1,19 @@
+{
+  "source": "synthetic",
+  "collection_name": "knowledge",
+  "embedder": "hash:384",
+  "embedding_dim": 384,
+  "document_files": 56,
+  "logical_documents": 48,
+  "pages": 0,
+  "chunks": 57,
+  "chunk_size_chars": null,
+  "chunk_overlap_chars": null,
+  "chunk_size_tokens": 420,
+  "chunk_overlap_tokens": 60,
+  "failed_documents": [],
+  "missing_metadata": {},
+  "documents": [],
+  "chroma_dir": "C:\\Users\\Ons\\AppData\\Local\\Temp\\seka-benchmark-9c5899_w\\hash\\chroma",
+  "documents_with_chunks": []
+}

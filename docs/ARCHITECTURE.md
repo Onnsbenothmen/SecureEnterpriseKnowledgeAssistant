@@ -69,7 +69,7 @@ un vrai serveur FastMCP dans un sous-processus pour l'intégration.
   versions), 57 chunks indexés.
 - 10 utilisateurs synthétiques et 6 rôles : `employe`, `manager`, `rh`,
   `finance`, `it`, `admin`.
-- Jeux d'évaluation : 111 questions/réponses, 32 tests de sécurité,
+- Jeux d'évaluation : 111 questions/réponses, 40 tests de sécurité,
   111 paires de reranking.
 
 ## Modes d'exécution
@@ -83,6 +83,19 @@ un vrai serveur FastMCP dans un sous-processus pour l'intégration.
 
 `RERANKER_BACKEND=auto` ne charge qu'un modèle fine-tuné local ; il ne
 télécharge jamais de modèle implicitement.
+
+## Observabilité et preuves
+
+L'interface Streamlit expose cinq vues : Assistant, Comparaison RBAC, Preuves,
+Audit et Parcours de soutenance. La vue Audit lit le journal SQLite et n'est
+accessible qu'au rôle `admin`. La vue Preuves lit `results/evaluation.json` et
+`results/backend_benchmark.json`, puis affiche les métriques et les graphiques
+générés.
+
+Le benchmark d'embeddings construit un index Chroma isolé par backend. Il
+mesure Recall@10, MRR@10, nDCG@10, latence moyenne et temps de construction,
+puis persiste `results/backend_benchmark.json` et
+`results/backend_benchmark.png`.
 
 ## Arborescence
 

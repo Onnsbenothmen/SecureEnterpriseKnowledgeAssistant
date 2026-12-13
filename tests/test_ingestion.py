@@ -8,7 +8,6 @@ from src.ingestion.embeddings import HashEmbedder, clear_embedder_cache, get_emb
 from src.ingestion.load import load_documents, parse_document
 from src.ingestion.store import (
     VectorStore,
-    build_index,
     load_index_manifest,
     validate_embedder_matches_index,
 )

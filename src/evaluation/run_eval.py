@@ -14,7 +14,7 @@ from typing import Any
 
 from src.agent.graph import run_agent
 from src.config import Settings, get_settings
-from src.ingestion.embeddings import HashEmbedder
+from src.ingestion.embeddings import Embedder, HashEmbedder
 from src.mcp_server.service import search_documents
 
 
@@ -32,8 +32,13 @@ def _contains_term(text: str, term: str) -> bool:
     return bool(re.search(pattern, text.lower()))
 
 
-def _retrieval_metrics(records: list[dict[str, Any]], settings: Settings, rerank: bool) -> dict[str, float]:
-    embedder = HashEmbedder(dim=settings.embedding_dim)
+def _retrieval_metrics(
+    records: list[dict[str, Any]],
+    settings: Settings,
+    rerank: bool,
+    embedder: Embedder | None = None,
+) -> dict[str, float]:
+    embedder = embedder or HashEmbedder(dim=settings.embedding_dim)
     run_settings = settings.model_copy(update={"reranker_enabled": rerank, "reranker_backend": "mock"})
     recalls: list[float] = []
     reciprocal_ranks: list[float] = []

@@ -33,6 +33,7 @@ def tmp_settings(tmp_path: Path) -> Settings:
         models_dir=tmp_path / "models",
         results_dir=tmp_path / "results",
         reranker_finetuned_dir=tmp_path / "models" / "reranker-finetuned",
+        document_source="synthetic",
         collection_name="test_knowledge",
         embedding_backend="hash",
         embedding_dim=TEST_DIM,
@@ -43,6 +44,7 @@ def tmp_settings(tmp_path: Path) -> Settings:
         llm_provider="mock",
         judge_provider="mock",
         default_top_k=5,
+        answer_min_score=0.19,
     )
 
 

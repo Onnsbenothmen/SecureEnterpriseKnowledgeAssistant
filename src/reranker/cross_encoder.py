@@ -31,7 +31,7 @@ class CrossEncoderReranker:
             show_progress_bar=False,
         )
         ranked = sorted(
-            zip(hits, (float(score) for score in scores)),
+            zip(hits, (float(score) for score in scores), strict=False),
             key=lambda item: item[1],
             reverse=True,
         )

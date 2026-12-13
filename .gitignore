@@ -1,3 +1,7 @@
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -22,9 +26,14 @@ env/
 
 # Vector store (rebuild with `python -m src.ingestion.pipeline`)
 data/chroma/
+chroma_db/
+data/index_manifest.json
+results/eval_chroma/
+results/eval_index_manifest.json
 
 # SQLite runtime DB (rebuilt from users.json)
 data/users.sqlite3
+results/eval_users.sqlite3
 data/*.sqlite3-journal
 
 # Generated model weights (keep the folder, not the blobs)
@@ -32,6 +41,9 @@ models/**/*.bin
 models/**/*.safetensors
 models/**/*.pt
 models/**/*.onnx
+
+# Local tooling runtime artifacts
+.github/modernize/.runtime/
 
 # OS / IDE
 .DS_Store

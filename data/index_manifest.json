@@ -1,7 +1,7 @@
 {
   "source": "real",
   "collection_name": "knowledge",
-  "embedder": "sentence-transformers:intfloat/multilingual-e5-small",
+  "embedder": "hash:384",
   "embedding_dim": 384,
   "document_files": 5,
   "logical_documents": 5,

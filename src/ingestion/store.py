@@ -32,7 +32,9 @@ class SearchHit:
     def citation(self) -> str:
         """Return the canonical citation used in answers and the UI."""
         index = self.metadata.get("chunk_index", "?")
-        return f"[{self.doc_id} | {self.title} | v{self.version} | {self.section} #{index}]"
+        page = self.metadata.get("page_number")
+        section = self.section or (f"Page {page}" if page is not None else "")
+        return f"[{self.doc_id} | {self.title} | v{self.version} | {section} #{index}]"
 
 
 class VectorStore:
@@ -122,7 +124,9 @@ class VectorStore:
         metadatas = (result.get("metadatas") or [[]])[0]
         distances = (result.get("distances") or [[]])[0]
         hits: list[SearchHit] = []
-        for chunk_id, text, metadata, distance in zip(ids, documents, metadatas, distances):
+        for chunk_id, text, metadata, distance in zip(
+            ids, documents, metadatas, distances, strict=False
+        ):
             metadata = dict(metadata or {})
             distance = float(distance)
             hits.append(
@@ -150,7 +154,10 @@ class VectorStore:
         )
         hits: list[SearchHit] = []
         for chunk_id, text, metadata in zip(
-            result.get("ids", []), result.get("documents", []), result.get("metadatas", [])
+            result.get("ids", []),
+            result.get("documents", []),
+            result.get("metadatas", []),
+            strict=False,
         ):
             metadata = dict(metadata or {})
             hits.append(
@@ -175,20 +182,56 @@ def build_index(
     rebuild: bool = True,
 ) -> dict[str, Any]:
     """Load, chunk, embed and index all documents.  Returns the manifest."""
-    from src.ingestion.chunking import chunk_documents
     from src.ingestion.embeddings import get_embedder
-    from src.ingestion.load import load_documents
 
     settings = settings or get_settings()
     settings.ensure_directories()
     embedder = embedder or get_embedder(settings)
 
-    documents = load_documents(settings.raw_docs_dir)
-    chunks = chunk_documents(
-        documents,
-        chunk_size_tokens=settings.chunk_size_tokens,
-        overlap_tokens=settings.chunk_overlap_tokens,
-    )
+    source = settings.document_source
+    pages = 0
+    failed_documents: list[dict[str, str]] = []
+    missing_metadata: dict[str, list[str]] = {}
+    document_records: list[dict[str, Any]] = []
+    if source == "real":
+        from src.ingestion.pdf_chunking import chunk_pdf_documents
+        from src.ingestion.pdf_load import load_pdf_documents
+
+        loaded = load_pdf_documents(settings)
+        documents = loaded.documents
+        pages = loaded.pages
+        failed_documents = loaded.errors
+        missing_metadata = loaded.missing_fields
+        chunks = chunk_pdf_documents(
+            documents,
+            chunk_size_chars=settings.chunk_size_chars,
+            overlap_chars=settings.chunk_overlap_chars,
+        )
+        doc_ids = [document.doc_id for document in documents]
+        if len(set(doc_ids)) != len(doc_ids):
+            raise RuntimeError(f"Duplicate document_id values: {sorted(doc_ids)}")
+        document_records = [
+            {
+                "doc_id": document.doc_id,
+                "source_file": document.path.name,
+                "title": document.title,
+                "department": document.department,
+                "version": document.version,
+                "pages": document.page_count,
+                "checksum_sha256": document.checksum,
+            }
+            for document in documents
+        ]
+    else:
+        from src.ingestion.chunking import chunk_documents
+        from src.ingestion.load import load_documents
+
+        documents = load_documents(settings.raw_docs_dir)
+        chunks = chunk_documents(
+            documents,
+            chunk_size_tokens=settings.chunk_size_tokens,
+            overlap_tokens=settings.chunk_overlap_tokens,
+        )
     if not chunks:
         raise RuntimeError("No chunks produced; check the raw documents")
 
@@ -200,16 +243,36 @@ def build_index(
     store.add_chunks(chunks, embeddings)
 
     manifest: dict[str, Any] = {
+        "source": source,
         "collection_name": settings.collection_name,
         "embedder": embedder.name,
         "embedding_dim": embedder.dim,
         "document_files": len(documents),
         "logical_documents": len({document.doc_id for document in documents}),
+        "pages": pages,
         "chunks": len(chunks),
-        "chunk_size_tokens": settings.chunk_size_tokens,
-        "chunk_overlap_tokens": settings.chunk_overlap_tokens,
+        "chunk_size_chars": settings.chunk_size_chars if source == "real" else None,
+        "chunk_overlap_chars": settings.chunk_overlap_chars if source == "real" else None,
+        "chunk_size_tokens": settings.chunk_size_tokens if source != "real" else None,
+        "chunk_overlap_tokens": settings.chunk_overlap_tokens if source != "real" else None,
+        "failed_documents": failed_documents,
+        "missing_metadata": missing_metadata,
+        "documents": document_records,
         "chroma_dir": str(settings.chroma_dir),
     }
+    report = {
+        **manifest,
+        "documents_with_chunks": [
+            {
+                **record,
+                "chunks": sum(1 for chunk in chunks if chunk.doc_id == record["doc_id"]),
+            }
+            for record in document_records
+        ],
+    }
+    (settings.results_dir / "ingestion_report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     settings.index_manifest_path.write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

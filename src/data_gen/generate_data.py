@@ -19,13 +19,17 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from typing import Any
 
 import yaml
 
 from src.config import Settings, get_settings
-from src.data_gen.catalog import ALL_DOCUMENTS, current_version, validate_catalog, versioned_documents
+from src.data_gen.catalog import (
+    ALL_DOCUMENTS,
+    current_version,
+    validate_catalog,
+    versioned_documents,
+)
 from src.data_gen.security_suite import SECURITY_TESTS
 from src.data_gen.seed_data import REPRESENTATIVE_USER_BY_ROLE, USERS
 from src.permissions.policy import allowed_roles_for, roles_policy_dict

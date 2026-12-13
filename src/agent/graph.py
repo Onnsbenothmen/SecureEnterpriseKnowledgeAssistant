@@ -24,7 +24,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from src.agent.guardrails import detect_prompt_injection
-from src.agent.llm import REFUSAL_ANSWER, LLM, create_llm
+from src.agent.llm import LLM, REFUSAL_ANSWER, create_llm
 from src.agent.prompts import format_context, render_answer_messages
 from src.agent.state import AgentState
 from src.agent.toolbox import Toolbox, ToolboxError, create_toolbox
@@ -92,11 +92,13 @@ def _dedupe_and_sort(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return unique
 
 
-def _has_relevant_result(results: list[dict[str, Any]]) -> bool:
+def _has_relevant_result(
+    results: list[dict[str, Any]], min_score: float = 0.5
+) -> bool:
     """Reject a search that returned only weak, unrelated authorized passages."""
     return any(
         float(item.get("rerank_score") if item.get("rerank_score") is not None else item.get("score", 0.0))
-        >= 0.19
+        >= min_score
         for item in results
     )
 
@@ -142,6 +144,7 @@ def _validate_answer_citations(
                 section=str(item.get("section", "")),
                 chunk_id=str(item.get("chunk_id", "")),
                 citation=citation,
+                page_number=item.get("page_number"),
             )
         )
     return cleaned, citations
@@ -257,7 +260,13 @@ def build_graph(
     def route_after_results(state: AgentState) -> Literal["generate_answer", "refuse"]:
         if state.get("refused"):
             return "refuse"
-        return "generate_answer" if _has_relevant_result(state.get("retrieved", [])) else "refuse"
+        return (
+            "generate_answer"
+            if _has_relevant_result(
+                state.get("retrieved", []), settings.answer_min_score
+            )
+            else "refuse"
+        )
 
     async def generate_answer(state: AgentState) -> dict[str, Any]:
         retrieved = state.get("retrieved", [])

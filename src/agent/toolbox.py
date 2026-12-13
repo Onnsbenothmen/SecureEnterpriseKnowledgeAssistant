@@ -18,7 +18,7 @@ import json
 import os
 import sys
 from types import TracebackType
-from typing import Any, Protocol, Type
+from typing import Any, Protocol
 
 from pydantic import BaseModel
 
@@ -41,11 +41,11 @@ class Toolbox(Protocol):
 
     name: str
 
-    async def __aenter__(self) -> "Toolbox": ...
+    async def __aenter__(self) -> Toolbox: ...
 
     async def __aexit__(
         self,
-        exc_type: Type[BaseException] | None,
+        exc_type: type[BaseException] | None,
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None: ...
@@ -69,12 +69,12 @@ class DirectToolbox:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
 
-    async def __aenter__(self) -> "DirectToolbox":
+    async def __aenter__(self) -> DirectToolbox:
         return self
 
     async def __aexit__(
         self,
-        exc_type: Type[BaseException] | None,
+        exc_type: type[BaseException] | None,
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
@@ -144,7 +144,7 @@ def _coerce_payload(payload: Any) -> Any:
     raise ToolboxError(f"Unsupported MCP tool payload: {type(payload)!r}")
 
 
-def _validate(model: Type[BaseModel], payload: Any) -> Any:
+def _validate(model: type[BaseModel], payload: Any) -> Any:
     data = _coerce_payload(payload)
     if isinstance(data, model):
         return data
@@ -164,7 +164,7 @@ class MCPStdioToolbox:
         self._tools: dict[str, Any] = {}
         self._client: Any | None = None
 
-    async def __aenter__(self) -> "MCPStdioToolbox":
+    async def __aenter__(self) -> MCPStdioToolbox:
         try:
             from langchain_mcp_adapters.client import MultiServerMCPClient
         except ImportError as exc:  # pragma: no cover - dependency guard
@@ -198,7 +198,7 @@ class MCPStdioToolbox:
 
     async def __aexit__(
         self,
-        exc_type: Type[BaseException] | None,
+        exc_type: type[BaseException] | None,
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:

@@ -1,0 +1,51 @@
+[
+  {
+    "filename": "hr/world_bank_social_disclosures_staff_policies_2023.pdf",
+    "department": "HR",
+    "title": "World Bank Group - GRI Index 2023, Social Disclosures (staff policies)",
+    "url": "https://documents1.worldbank.org/curated/en/099615002082414748/pdf/IDU13d57f7f015e6b141071a7a9153354f5df9ca.pdf",
+    "publisher": "World Bank Group",
+    "language": "English",
+    "note": "Public report describing the Staff Manual and HR policy framework; not the full staff manual.",
+    "downloaded": true,
+    "local_path": "sources_officielles/hr/world_bank_social_disclosures_staff_policies_2023.pdf",
+    "source_type": "official_public",
+    "allowed_roles_demo": [
+      "Admin",
+      "HR"
+    ],
+    "version": 1
+  },
+  {
+    "filename": "it/nist_csf_2_0_french.pdf",
+    "department": "IT",
+    "title": "NIST Cybersecurity Framework 2.0 - French translation",
+    "url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=959072",
+    "publisher": "NIST",
+    "language": "French",
+    "downloaded": true,
+    "local_path": "sources_officielles/it/nist_csf_2_0_french.pdf",
+    "source_type": "official_public",
+    "allowed_roles_demo": [
+      "Admin",
+      "IT"
+    ],
+    "version": 1
+  },
+  {
+    "filename": "general/engie_code_conduite_ethique_fr.pdf",
+    "department": "General",
+    "title": "ENGIE - Code de conduite éthique",
+    "url": "https://www.engie.com/sites/default/files/assets/documents/2024-01/ENGIE_Code%20de%20conduite%20%C3%A9thique_FR.pdf",
+    "publisher": "ENGIE",
+    "language": "French",
+    "downloaded": true,
+    "local_path": "sources_officielles/general/engie_code_conduite_ethique_fr.pdf",
+    "source_type": "official_public",
+    "allowed_roles_demo": [
+      "Admin",
+      "General"
+    ],
+    "version": 1
+  }
+]

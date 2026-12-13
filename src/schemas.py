@@ -24,6 +24,7 @@ class SearchResultItem(BaseModel):
     confidentiality: str
     status: str
     date: str
+    page_number: int | None = None
 
 
 class SearchResponse(BaseModel):
@@ -101,6 +102,7 @@ class Citation(BaseModel):
     section: str
     chunk_id: str
     citation: str
+    page_number: int | None = None
 
 
 class AgentResult(BaseModel):

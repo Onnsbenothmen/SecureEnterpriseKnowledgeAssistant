@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "secure-enterprise-knowledge-assistant"
 version = "0.1.0"
-description = "RBAC-secured RAG assistant over synthetic enterprise documents (LangChain + LangGraph + MCP)."
+description = "RBAC-secured RAG assistant over public enterprise documents (LangChain + LangGraph + MCP)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -24,6 +24,10 @@ dependencies = [
     "streamlit>=1.40",
     "numpy>=1.26",
     "pyyaml>=6.0",
+    "pymupdf>=1.24",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
@@ -60,4 +64,4 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
-ignore = ["E501"]
+ignore = ["E501", "B008"]
