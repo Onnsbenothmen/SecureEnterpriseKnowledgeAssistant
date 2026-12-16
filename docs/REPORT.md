@@ -17,7 +17,9 @@ Dix utilisateurs et six rôles (`employe`, `manager`, `rh`, `finance`, `it`,
 
 Le pipeline d'ingestion charge les documents, les découpe en chunks de 420
 tokens avec 60 tokens de recouvrement, calcule les embeddings et construit un
-index Chroma persistant. Le manifeste `data/index_manifest.json` documente le
+index Chroma persistant. La recherche est hybride : dense et BM25, fusionnés par
+Reciprocal Rank Fusion, puis reranking. Le filtre RBAC s'applique aux deux
+recherches, et les statistiques BM25 ne portent que sur les chunks autorisés. Le manifeste `data/index_manifest.json` documente le
 backend utilisé (`hash:384`) et le nombre de chunks.
 
 Le serveur MCP expose exactement trois outils : `search_documents`,
@@ -29,8 +31,8 @@ transmis au LLM.
 
 L'agent LangGraph enchaîne la validation de l'utilisateur, la récupération des
 permissions, les guardrails, la réécriture de requête, la recherche, le
-reranking, la génération et la validation des citations. Une réponse sans
-citation vérifiée est refusée. Les tours sont disponibles en mode direct ou via
+reranking, la génération et la validation des citations. Les citations non vérifiées sont
+supprimées. Les tours sont disponibles en mode direct ou via
 un vrai sous-processus MCP stdio.
 
 Deux clients sont fournis : une CLI (`python -m src.agent`) et une interface
@@ -59,43 +61,55 @@ et la confusion de version. Le taux de fuite mesuré est de **0 %**.
 
 ## 4. Évaluation
 
-L'évaluation hors-ligne utilise les embeddings hash, le reranker mock et un
-`FakeLLM` extractif, sans réseau ni téléchargement.
+### 4.1 Recherche (111 questions)
 
-| Métrique | Sans reranker | Reranker mock |
-|----------|---------------|---------------|
-| Recall@10 | 0.982 | 0.991 |
-| MRR@10 | 0.873 | 0.962 |
-| nDCG@10 | 0.900 | 0.970 |
+`python -m src.evaluation.compare_retrieval` — embeddings `hash`, reranker `mock`,
+métriques calculées par document.
 
-La génération obtient une groundedness de 1.000, une pertinence par mots-clés de
-0.973 et une correction des citations de 1.000. Sur les tests de sécurité, le
-taux de fuite est de 0.000, le taux de faux refus de 0.000 et l'exactitude des
-réponses de version de 1.000. Le taux de refus correct sur les cas qui exigent
-un refus explicite est de 0.600 ; il dépend du LLM extractif utilisé en mode
-mock et peut être amélioré avec un LLM réel ou un juge de pertinence.
+| Configuration | Recall@5 | MRR | nDCG@5 |
+|---|---|---|---|
+| Dense | 0,964 | 0,873 | 0,894 |
+| Sparse (BM25) | 0,991 | 0,971 | 0,975 |
+| Hybride (RRF, k = 60) | 0,991 | 0,948 | 0,958 |
+| Dense + reranker | 0,991 | 0,962 | 0,970 |
+| Sparse + reranker | 0,991 | 0,966 | 0,971 |
+| Hybride + reranker | 0,991 | 0,949 | 0,960 |
 
-### 4.1 Benchmark des backends d'embeddings
+L'hybride améliore le MRR par rapport au dense (IC bootstrap à 95 % de la
+différence : +0,035 à +0,117, sans reranker). BM25 seul reste le meilleur ici :
+les embeddings `hash` ne sont pas sémantiques et les questions reprennent le
+vocabulaire des documents. La comparaison est à refaire avec
+`multilingual-e5-small`.
 
-Un second benchmark compare le backend hash au modèle
-`intfloat/multilingual-e5-small` sur le même jeu de 111 questions et le même
-reranker mock. Chaque backend dispose de son propre index Chroma temporaire.
+### 4.2 Génération et sécurité (mode hors-ligne, `FakeLLM`)
 
-| Backend | Recall@10 | MRR@10 | nDCG@10 | Latence moyenne | Index |
-|---------|-----------|--------|---------|-----------------|-------|
-| `hash:384` | 0.991 | 0.962 | 0.970 | 20 ms | 3.4 s |
-| `multilingual-e5-small` | 1.000 | 0.966 | 0.975 | 46 ms | 12.6 s |
+| Métrique | Valeur |
+|---|---|
+| Groundedness heuristique (présence de citations) | 0,766 |
+| Pertinence par mots-clés | 0,784 |
+| Taux de fuite | 0,000 |
+| Refus corrects | 0,857 |
+| Faux refus (2 cas sur 5) | 0,400 |
+| Exactitude des réponses de version | 0,750 |
 
-Sans reranker, l'écart est plus net : le backend sémantique obtient un MRR de
-0.955 et un nDCG de 0.969, contre 0.873 et 0.900 pour le hash. Le gain de
-qualité se paie par une latence de requête environ 2 à 3 fois plus élevée sur
-CPU lorsque le modèle est déjà chargé. Le hash reste donc le backend par défaut
-pour les tests et la démo hors-ligne ; le backend sémantique est utilisé pour
-l'analyse comparative.
+Ces valeurs viennent d'un modèle factice et ne mesurent pas un vrai LLM.
 
-Le cross-encoder `BAAI/bge-reranker-base` n'a pas pu être exécuté dans
-l'environnement de validation, le téléchargement du modèle n'ayant pas abouti.
-Le code d'entraînement et d'inférence est fourni et documenté.
+### 4.3 Génération avec un vrai LLM
+
+`python -m src.evaluation.eval_llm --limit 50` avec `LLM_PROVIDER=ollama` et
+`JUDGE_PROVIDER=ollama` : faithfulness, answer relevancy et correction jugées par
+LLM. Accord du juge avec un humain : `python -m src.evaluation.check_judge`
+(kappa de Cohen).
+
+_À compléter avec les résultats mesurés : modèle, faithfulness, answer
+relevancy, correction, kappa._
+
+### 4.4 Fine-tuning du reranker
+
+`python -m src.reranker.compare_finetuning` : séparation train/test par document,
+comparaison avant/après sur des documents jamais vus.
+
+_À compléter avec `results/finetuning_comparison.json`._
 
 ## 5. Limites
 

@@ -89,6 +89,17 @@ python -m src.evaluation.benchmark_backends --backends hash,sentence-transformer
 The benchmark requires the optional ML dependencies and the cached
 `intfloat/multilingual-e5-small` model. Without them, use `--backends hash`.
 
+## Recherche hybride et évaluation
+
+`SEARCH_MODE` = `dense`, `sparse` (BM25) ou `hybrid` (défaut).
+
+```bash
+python -m src.evaluation.compare_retrieval          # dense / BM25 / hybride
+python -m src.reranker.compare_finetuning           # fine-tuning : avant / après
+python -m src.evaluation.eval_llm --limit 50        # vrai LLM (+ juge si JUDGE_PROVIDER)
+python -m src.evaluation.check_judge export         # annotation humaine, puis : score
+```
+
 ## Documentation
 
 | File | Content |

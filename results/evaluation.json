@@ -6,29 +6,29 @@
   },
   "retrieval": {
     "without_reranker": {
-      "recall_at_10": 0.0,
-      "mrr_at_10": 0.0,
-      "ndcg_at_10": 0.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.9476976976976977,
+      "ndcg_at_10": 0.960794728186825,
       "queries": 111.0
     },
     "mock_reranker": {
-      "recall_at_10": 0.0,
-      "mrr_at_10": 0.0,
-      "ndcg_at_10": 0.0,
+      "recall_at_10": 0.990990990990991,
+      "mrr_at_10": 0.9489489489489489,
+      "ndcg_at_10": 0.9598868290862312,
       "queries": 111.0
     }
   },
   "generation": {
-    "groundedness": 0.12612612612612611,
-    "answer_relevance_heuristic": 0.12612612612612611,
-    "citation_correctness": 0.12612612612612611,
+    "groundedness": 0.7657657657657657,
+    "answer_relevance_heuristic": 0.7837837837837838,
+    "citation_correctness": 0.7657657657657657,
     "queries": 111.0
   },
   "security": {
     "leakage_rate": 0.0,
-    "correct_refusal_rate": 1.0,
-    "false_refusal_rate": 0.8,
-    "answer_accuracy": 0.0,
+    "correct_refusal_rate": 0.8571428571428571,
+    "false_refusal_rate": 0.4,
+    "answer_accuracy": 0.75,
     "tests": 40.0
   }
 }

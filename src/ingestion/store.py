@@ -144,6 +144,26 @@ class VectorStore:
             )
         return hits
 
+    def get_all(self, where: dict[str, Any] | None = None) -> list[SearchHit]:
+        """Every chunk matching ``where`` (used by the BM25 search)."""
+        result = self.collection().get(where=where, include=["documents", "metadatas"])
+        return [
+            SearchHit(
+                chunk_id=chunk_id,
+                doc_id=str(metadata.get("doc_id", "")),
+                title=str(metadata.get("title", "")),
+                version=str(metadata.get("version", "")),
+                section=str(metadata.get("section", "")),
+                text=text or "",
+                score=0.0,
+                distance=1.0,
+                metadata=dict(metadata),
+            )
+            for chunk_id, text, metadata in zip(
+                result["ids"], result["documents"], result["metadatas"], strict=True
+            )
+        ]
+
     def get_by_doc_id(self, doc_id: str, limit: int = 200) -> list[SearchHit]:
         """Fetch all indexed chunks of a logical document."""
         collection = self.collection()
