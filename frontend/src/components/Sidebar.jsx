@@ -10,6 +10,7 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  Workflow,
   X
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -24,7 +25,8 @@ const NAVIGATION = [
   { to: '/users', label: 'Gestion des utilisateurs', icon: Users },
   { to: '/audit', label: "Journaux d'audit", icon: ScrollText },
   { to: '/evaluation', label: 'Évaluation', icon: BarChart3 },
-  { to: '/settings', label: 'Paramètres', icon: Settings }
+  { to: '/settings', label: 'Paramètres', icon: Settings },
+  { to: '/how', label: 'Comment ça marche', icon: Workflow }
 ]
 
 const GROUPS = [
@@ -50,13 +52,15 @@ export default function Sidebar({ mobileOpen, onClose }) {
     <>
       {mobileOpen && <div className="fixed inset-0 z-30 bg-navy/50 lg:hidden" onClick={onClose} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-navy text-slate-200 transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-gradient-to-b from-slate-950 via-blue-950 to-indigo-950 text-slate-200 transition-transform duration-200 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white">S</div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-500 text-white shadow-lg shadow-blue-500/30">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
             <div>
               <p className="text-lg font-bold tracking-wide text-white">SEKA</p>
               <p className="text-[11px] text-slate-400">Assistant sécurisé</p>
@@ -79,7 +83,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
                     onClick={onClose}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                        isActive ? 'bg-brand text-white shadow-lg shadow-brand/20' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        isActive ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                       }`
                     }
                   >

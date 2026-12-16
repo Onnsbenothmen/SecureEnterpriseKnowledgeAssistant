@@ -1,15 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bot, ChevronDown, FileText, LoaderCircle, MessageSquarePlus, Send, ShieldAlert, Trash2, UserRound } from 'lucide-react'
-import { ConfirmDialog, EmptyState, ErrorBanner, Loading } from '../components/ui'
+import { Bot, Check, ChevronDown, Copy, Download, FileText, LoaderCircle, MessageSquarePlus, Send, ShieldAlert, Trash2, UserRound } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
+import { ConfirmDialog, ErrorBanner, Loading } from '../components/ui'
 import { useToast } from '../context/ToastContext'
 import { assistantService } from '../services/assistantService'
 import { extractError } from '../services/api'
 
 const SUGGESTIONS = [
-  "Quel est l'objectif principal du cadre de cybersécurité NIST ?",
-  'Que dit le code de conduite ENGIE sur les règles éthiques ?',
-  'Quelles sont les priorités du rapport économique et financier 2025 ?'
+  'Quel client VPN faut-il utiliser ?',
+  'Quelle est la politique de congés actuelle ?',
+  'Quelle est la grille des salaires pour le niveau L4 ?',
+  'Quel est le budget total 2026 de l’entreprise ?'
 ]
+
+const TOPICS = ['Informatique', 'Ressources humaines', 'Confidentiel RH', 'Finance']
+
+// Les citations longues sont remplacées par des numéros [1], [2]… dans le texte.
+function readableAnswer(answer, citations) {
+  let text = answer.split('\n\nSources :')[0]
+  citations.forEach((citation, index) => {
+    text = text.split(citation.citation).join(`[${index + 1}]`)
+  })
+  return text
+}
+
+function ElapsedTime() {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds((value) => value + 1), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <div className="flex items-center gap-2 text-sm text-slate-500">
+      <LoaderCircle className="h-4 w-4 animate-spin text-brand" />
+      {seconds < 3 ? 'Recherche dans les documents autorisés…' : 'Rédaction de la réponse par le modèle local…'}
+      <span className="tabular-nums text-slate-400">{seconds} s</span>
+    </div>
+  )
+}
 
 function formatTime(value) {
   if (!value) return ''
@@ -19,6 +47,17 @@ function formatTime(value) {
 function AnswerMessage({ payload }) {
   const citations = payload?.citations || []
   const sources = payload?.retrieved || []
+  const [copied, setCopied] = useState(false)
+  const text = readableAnswer(payload?.answer || '', citations)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      setCopied(false)
+    }
+  }
   return (
     <div className="space-y-3">
       <div className={`rounded-xl border p-4 ${payload?.refused ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
@@ -27,8 +66,13 @@ function AnswerMessage({ payload }) {
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             {payload?.refused ? 'Réponse refusée' : 'Réponse fondée sur les sources'}
           </span>
+          {!payload?.refused && (
+            <button type="button" onClick={copy} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand" aria-label="Copier la réponse" title="Copier la réponse">
+              {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+            </button>
+          )}
         </div>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{payload?.answer || ''}</p>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{text}</p>
         {payload?.latency_seconds != null && (
           <p className="mt-3 text-xs text-slate-400">Temps de traitement : {payload.latency_seconds.toFixed(2)} s</p>
         )}
@@ -36,11 +80,11 @@ function AnswerMessage({ payload }) {
 
       {citations.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Citations vérifiées</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Références</p>
           <div className="flex flex-wrap gap-2">
             {citations.map((citation, index) => (
-              <span key={`${citation.chunk_id}-${index}`} className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs text-blue-800">
-                {citation.citation}
+              <span key={`${citation.chunk_id}-${index}`} title={citation.citation} className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs text-blue-800">
+                <b>[{index + 1}]</b> {citation.title} · v{citation.version} · {citation.section}
               </span>
             ))}
           </div>
@@ -85,7 +129,8 @@ export default function Assistant() {
   const [conversations, setConversations] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [messages, setMessages] = useState([])
-  const [question, setQuestion] = useState('')
+  const location = useLocation()
+  const [question, setQuestion] = useState(location.state?.question || '')
   const [loading, setLoading] = useState(true)
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
@@ -205,6 +250,17 @@ export default function Assistant() {
     }
   }
 
+  const exportConversation = () => {
+    const text = messages
+      .map((item) => `## ${item.role === 'user' ? 'Question' : 'Réponse'}\n\n${item.payload?.answer || item.content}`)
+      .join('\n\n')
+    const link = window.document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }))
+    link.download = 'conversation-seka.md'
+    link.click()
+    URL.revokeObjectURL(link.href)
+  }
+
   if (loading) return <Loading label="Chargement des conversations…" />
 
   return (
@@ -251,6 +307,12 @@ export default function Assistant() {
             <h1 className="font-semibold text-navy">Assistant documentaire</h1>
             <p className="text-xs text-slate-500">RAG sécurisé · sources vérifiables</p>
           </div>
+          {messages.length > 0 && (
+            <button type="button" onClick={exportConversation} className="btn-secondary ml-auto mr-2">
+              <Download className="h-4 w-4" />
+              Exporter
+            </button>
+          )}
           <button type="button" onClick={newConversation} className="btn-secondary lg:hidden">
             <MessageSquarePlus className="h-4 w-4" />
             Nouveau
@@ -260,16 +322,31 @@ export default function Assistant() {
         <div className="flex-1 space-y-5 overflow-y-auto bg-slate-50/60 px-4 py-5 sm:px-6">
           <ErrorBanner message={error} onClose={() => setError('')} />
           {messages.length === 0 ? (
-            <EmptyState
-              icon={Bot}
-              title="Posez votre première question"
-              description="L'assistant interroge uniquement les documents que vous êtes autorisé à consulter."
-            />
+            <div className="animate-rise mx-auto max-w-2xl py-6 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-violet-500 text-white shadow-xl shadow-blue-500/30">
+                <Bot className="h-8 w-8" />
+              </div>
+              <h3 className="mt-4 text-2xl font-bold text-navy">Comment puis-je vous aider ?</h3>
+              <p className="mt-1 text-sm text-slate-500">J’interroge uniquement les documents que vous êtes autorisé à consulter.</p>
+              <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
+                {SUGGESTIONS.map((suggestion, index) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => setQuestion(suggestion)}
+                    className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lg"
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wide text-brand">{TOPICS[index]}</span>
+                    <span className="mt-1 block text-sm text-slate-700">{suggestion}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : (
             messages.map((message, index) => (
               <div key={`${message.created_at}-${index}`} className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {message.role === 'assistant' && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-white shadow">
                     <Bot className="h-4 w-4" />
                   </div>
                 )}
@@ -290,24 +367,9 @@ export default function Assistant() {
               </div>
             ))
           )}
-          {asking && (
-            <div className="flex items-center gap-2 text-sm text-slate-500">
-              <LoaderCircle className="h-4 w-4 animate-spin text-brand" />
-              Analyse sécurisée des documents autorisés…
-            </div>
-          )}
+          {asking && <ElapsedTime />}
           <div ref={bottomRef} />
         </div>
-
-        {messages.length === 0 && (
-          <div className="flex flex-wrap gap-2 border-t border-slate-200 px-4 py-3 sm:px-6">
-            {SUGGESTIONS.map((suggestion) => (
-              <button key={suggestion} type="button" onClick={() => setQuestion(suggestion)} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:border-brand hover:text-brand">
-                {suggestion.slice(0, 58)}…
-              </button>
-            ))}
-          </div>
-        )}
 
         <form onSubmit={send} className="border-t border-slate-200 bg-white p-3 sm:p-4">
           <div className="flex items-end gap-2">

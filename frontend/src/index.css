@@ -28,9 +28,15 @@ body {
   border-radius: 999px;
 }
 
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(24px, -28px); } }
+.animate-rise { animation: rise .45s ease-out both; }
+.animate-float { animation: float 11s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-rise, .animate-float { animation: none; } }
+
 @layer components {
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-card;
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
   }
 
   .input {
@@ -46,7 +52,7 @@ body {
   }
 
   .btn-primary {
-    @apply btn bg-brand text-white hover:bg-brand-dark;
+    @apply btn bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 hover:from-blue-700 hover:to-indigo-700;
   }
 
   .btn-secondary {
@@ -64,4 +70,10 @@ body {
   .table-cell {
     @apply px-4 py-3 text-sm text-slate-700;
   }
+}
+
+body {
+  background: radial-gradient(1100px 520px at 100% 0%, rgb(var(--violet-200) / 0.55) 0%, transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgb(var(--blue-200) / 0.5) 0%, transparent 60%), #f5f7fa;
+  background-attachment: fixed;
 }

@@ -12,7 +12,8 @@ const TITLES = {
   '/users': 'Gestion des utilisateurs',
   '/audit': "Journaux d'audit",
   '/evaluation': 'Évaluation & benchmarking',
-  '/settings': 'Paramètres'
+  '/settings': 'Paramètres',
+  '/how': 'Comment ça marche'
 }
 
 function titleFor(pathname) {
@@ -26,7 +27,7 @@ export default function Topbar({ onMenu }) {
   const { user, permissions } = useAuth()
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur-md sm:px-6">
       <div className="flex items-center gap-3">
         <button type="button" onClick={onMenu} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Ouvrir le menu">
           <Menu className="h-5 w-5" />
@@ -44,6 +45,9 @@ export default function Topbar({ onMenu }) {
         <div className="hidden text-right sm:block">
           <p className="text-sm font-semibold text-navy">{user?.name || 'Utilisateur'}</p>
           <p className="text-xs text-slate-500">{user?.department || ''}</p>
+        </div>
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-xs font-bold text-white ring-2 ring-white">
+          {user?.name?.split(' ').map((part) => part[0]).join('').slice(0, 2) || '?'}
         </div>
       </div>
     </header>

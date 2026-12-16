@@ -14,12 +14,14 @@ import {
   XAxis,
   YAxis
 } from 'recharts'
-import { Badge, Card, EmptyState, ErrorBanner, Loading, PageHeader, StatCard } from '../components/ui'
+import { Badge, Card, EmptyState, ErrorBanner, Loading, StatCard } from '../components/ui'
+import HomeShortcuts from '../components/HomeShortcuts'
+import CorpusInsights from '../components/CorpusInsights'
 import { useAuth } from '../context/AuthContext'
 import { adminService } from '../services/adminService'
 import { extractError } from '../services/api'
 
-const CHART_COLORS = ['#2563EB', '#CBD5E1']
+const CHART_COLORS = ['rgb(var(--blue-600))', '#CBD5E1']
 
 function formatDate(value) {
   if (!value) return '—'
@@ -64,20 +66,46 @@ export default function Dashboard() {
   const usage = data?.usage || []
   const activity = data?.activity || []
   const documents = data?.recent_documents || []
+  const coverage = stats.documents_total ? Math.round((100 * (stats.documents_accessible || 0)) / stats.documents_total) : 0
 
   return (
     <div>
-      <PageHeader
-        title={`Bonjour, ${user?.name?.split(' ')[0] || ''}`}
-        subtitle="Vue d'ensemble de l'activité et des documents auxquels vous avez accès."
-        actions={
-          <button type="button" className="btn-secondary" onClick={load}>
-            <RefreshCw className="h-4 w-4" />
-            Actualiser
-          </button>
-        }
-      />
+      <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-blue-900 to-indigo-800 p-6 text-white shadow-xl sm:p-8">
+        <div className="animate-float pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-violet-400/30 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-blue-200">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · rôle {user?.role}</p>
+            <h1 className="mt-2 text-3xl font-bold">{new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'}, {user?.name?.split(' ')[0] || ''}</h1>
+            <p className="mt-2 max-w-xl text-sm text-blue-100">
+              Posez une question : la réponse est construite uniquement à partir des documents que vous avez le droit de lire.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link to="/assistant" className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-navy shadow hover:bg-blue-50">
+                <MessageSquareText className="h-4 w-4" /> Interroger l’assistant
+              </Link>
+              <Link to="/documents" className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-sm font-semibold hover:bg-white/10">
+                <FileText className="h-4 w-4" /> Ouvrir la bibliothèque
+              </Link>
+              <button type="button" onClick={load} className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-3 py-2.5 text-sm hover:bg-white/10" aria-label="Actualiser">
+                <RefreshCw className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+          <div className="min-w-60 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur">
+            <p className="text-xs text-blue-200">Part du corpus accessible</p>
+            <p className="mt-1 text-4xl font-bold">{coverage} %</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-300" style={{ width: `${coverage}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-blue-200">
+              {stats.documents_accessible ?? 0} documents sur {stats.documents_total ?? 0}
+            </p>
+          </div>
+        </div>
+      </div>
       <ErrorBanner message={error} onClose={() => setError('')} />
+
+      <HomeShortcuts />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={FileText} label="Documents dans le système" value={stats.documents_total ?? '—'} hint="Corpus indexé" tone="navy" />
@@ -103,7 +131,7 @@ export default function Dashboard() {
                   <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#64748B' }} tickLine={false} axisLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} tickLine={false} axisLine={false} />
                   <Tooltip formatter={(value, name) => [value, name === 'questions' ? 'Questions' : 'Bloqués']} />
-                  <Bar dataKey="questions" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="questions" fill="rgb(var(--blue-600))" radius={[6, 6, 0, 0]} />
                   <Bar dataKey="blocked" fill="#F59E0B" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -139,6 +167,8 @@ export default function Dashboard() {
           </div>
         </Card>
       </div>
+
+      <CorpusInsights />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card className="overflow-hidden">

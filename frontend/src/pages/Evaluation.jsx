@@ -163,7 +163,7 @@ export default function Evaluation() {
                     <YAxis domain={[0, 1]} tick={{ fontSize: 12, fill: '#64748B' }} tickLine={false} axisLine={false} />
                     <Tooltip formatter={(value) => Number(value).toFixed(3)} />
                     <Legend />
-                    <Bar dataKey="recall" name="Recall@10" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="recall" name="Recall@10" fill="rgb(var(--blue-600))" radius={[6, 6, 0, 0]} />
                     <Bar dataKey="mrr" name="MRR@10" fill="#16A34A" radius={[6, 6, 0, 0]} />
                     <Bar dataKey="ndcg" name="nDCG@10" fill="#F59E0B" radius={[6, 6, 0, 0]} />
                   </BarChart>

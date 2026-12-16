@@ -69,20 +69,20 @@ export function Badge({ children, tone = 'slate' }) {
 
 export function StatCard({ icon: Icon, label, value, hint, tone = 'blue' }) {
   const colors = {
-    blue: 'bg-blue-50 text-brand',
-    green: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    navy: 'bg-slate-100 text-navy'
+    blue: 'bg-gradient-to-br from-blue-500 to-indigo-500 text-white',
+    green: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white',
+    amber: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white',
+    navy: 'bg-gradient-to-br from-slate-700 to-slate-900 text-white'
   }
   return (
-    <Card className="p-5">
+    <Card className="p-5 transition duration-200 hover:-translate-y-1 hover:shadow-xl">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-slate-500">{label}</p>
           <p className="mt-2 text-3xl font-bold tracking-tight text-navy">{value}</p>
           {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
         </div>
-        {Icon && <div className={`rounded-xl p-3 ${colors[tone] || colors.blue}`}><Icon className="h-6 w-6" /></div>}
+        {Icon && <div className={`rounded-xl p-3 shadow-lg ${colors[tone] || colors.blue}`}><Icon className="h-6 w-6" /></div>}
       </div>
     </Card>
   )

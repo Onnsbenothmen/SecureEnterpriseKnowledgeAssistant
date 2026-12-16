@@ -5,6 +5,13 @@ import { ErrorBanner, Field } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { extractError } from '../services/api'
 
+// Comptes fictifs, affichés uniquement en développement pour la démonstration.
+const DEMO_ACCOUNTS = [
+  { label: 'Employée', email: 'alice.martin@nova-tech.example' },
+  { label: 'RH', email: 'david.petit@nova-tech.example' },
+  { label: 'Administratrice', email: 'sophie.laurent@nova-tech.example' }
+]
+
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
@@ -33,7 +40,9 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen bg-canvas">
-      <div className="hidden w-1/2 flex-col justify-between bg-navy p-12 text-white lg:flex">
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-blue-900 to-indigo-800 p-12 text-white lg:flex">
+        <div className="animate-float pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-violet-400/30 blur-3xl" />
+        <div className="animate-float pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-xl font-bold">S</div>
           <div>
@@ -41,13 +50,21 @@ export default function Login() {
             <p className="text-xs text-slate-400">Secure Enterprise Knowledge Assistant</p>
           </div>
         </div>
-        <div className="max-w-lg">
+        <div className="relative max-w-lg">
           <ShieldCheck className="mb-6 h-12 w-12 text-blue-300" />
           <h1 className="text-4xl font-bold leading-tight">Vos documents internes, avec les bons accès.</h1>
           <p className="mt-5 text-base leading-relaxed text-slate-300">
             Posez vos questions à un assistant qui consulte uniquement les documents autorisés pour votre profil.
             Chaque réponse est accompagnée de ses sources et de passages vérifiables.
           </p>
+          <div className="relative mt-8 space-y-3">
+            {['Accès filtré par rôle avant la génération', 'Réponses avec citations vérifiables', 'Modèle local : vos documents restent sur la machine'].map((feature) => (
+              <div key={feature} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm backdrop-blur">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" />
+                {feature}
+              </div>
+            ))}
+          </div>
         </div>
         <p className="text-xs text-slate-500">Environnement sécurisé · Authentification requise</p>
       </div>
@@ -61,7 +78,7 @@ export default function Login() {
               <p className="text-xs text-slate-500">Assistant documentaire sécurisé</p>
             </div>
           </div>
-          <div className="card p-7 sm:p-9">
+          <div className="card animate-rise p-7 shadow-2xl sm:p-9">
             <h2 className="text-2xl font-bold text-navy">Connexion</h2>
             <p className="mt-2 text-sm text-slate-500">Accédez à votre espace de travail sécurisé.</p>
 
@@ -104,6 +121,27 @@ export default function Login() {
                 {!busy && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
+
+            {import.meta.env.DEV && (
+              <div className="mt-5">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Comptes de démonstration</p>
+                <div className="flex flex-wrap gap-2">
+                  {DEMO_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.email}
+                      type="button"
+                      onClick={() => {
+                        setEmail(account.email)
+                        setPassword('Demo@2026!')
+                      }}
+                      className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:border-brand hover:text-brand"
+                    >
+                      {account.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-6 flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" />

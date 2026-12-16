@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Download, Eye, FileText, FolderOpen, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { Download, Eye, FileText, FolderOpen, LayoutGrid, List, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, Card, ConfirmDialog, EmptyState, ErrorBanner, Field, Loading, PageHeader } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -26,6 +26,9 @@ export default function DocumentLibrary() {
   const [error, setError] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [level, setLevel] = useState('')
+  const [view, setView] = useState('cards')
+  const shown = level ? documents.filter((item) => item.confidentiality === level) : documents
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -110,15 +113,56 @@ export default function DocumentLibrary() {
         </div>
       </Card>
 
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {['', 'public', 'internal', 'confidential', 'restricted'].map((item) => (
+          <button
+            key={item || 'all'}
+            type="button"
+            onClick={() => setLevel(item)}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${level === item ? 'border-transparent bg-navy text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-brand'}`}
+          >
+            {item || 'Tous'} · {item ? documents.filter((doc) => doc.confidentiality === item).length : documents.length}
+          </button>
+        ))}
+        <div className="ml-auto flex gap-1">
+          <button type="button" onClick={() => setView('cards')} className={`rounded-lg p-2 ${view === 'cards' ? 'bg-brand text-white' : 'text-slate-500 hover:bg-slate-100'}`} aria-label="Vue en cartes" title="Cartes">
+            <LayoutGrid className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => setView('table')} className={`rounded-lg p-2 ${view === 'table' ? 'bg-brand text-white' : 'text-slate-500 hover:bg-slate-100'}`} aria-label="Vue en tableau" title="Tableau">
+            <List className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
       {loading ? (
         <Loading label="Chargement des documents…" />
-      ) : documents.length === 0 ? (
+      ) : shown.length === 0 ? (
         <EmptyState
           icon={FolderOpen}
           title="Aucun document accessible"
           description="Aucun document ne correspond à vos filtres ou à vos permissions."
           action={<Link to="/upload" className="btn-primary">Importer un document</Link>}
         />
+      ) : view === 'cards' ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((document) => (
+            <Link key={document.id} to={`/documents/${document.id}`} className="card group p-5 transition hover:-translate-y-1 hover:border-brand hover:shadow-xl">
+              <div className="flex items-start justify-between">
+                <div className="rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 p-3 text-white shadow-lg">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <Badge tone={TONES[document.confidentiality] || 'slate'}>{document.confidentiality}</Badge>
+              </div>
+              <h3 className="mt-4 font-semibold text-navy group-hover:text-brand">{document.title}</h3>
+              <p className="mt-1 text-xs text-slate-500">{document.department} · {formatDate(document.date)}</p>
+              <div className="mt-3 flex flex-wrap gap-1">
+                {document.allowed_roles.map((role) => (
+                  <span key={role} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">{role}</span>
+                ))}
+              </div>
+            </Link>
+          ))}
+        </div>
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
@@ -136,7 +180,7 @@ export default function DocumentLibrary() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {documents.map((document) => (
+                {shown.map((document) => (
                   <tr key={document.id} className="hover:bg-slate-50/70">
                     <td className="table-cell">
                       <Link to={`/documents/${document.id}`} className="flex items-center gap-3 font-medium text-navy hover:text-brand">

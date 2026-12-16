@@ -17,6 +17,7 @@ const UserManagement = lazy(() => import('./pages/UserManagement'))
 const AuditLogs = lazy(() => import('./pages/AuditLogs'))
 const Evaluation = lazy(() => import('./pages/Evaluation'))
 const Settings = lazy(() => import('./pages/Settings'))
+const HowItWorks = lazy(() => import('./pages/HowItWorks'))
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
                 <Route path="/audit" element={<AuditLogs />} />
                 <Route path="/evaluation" element={<Evaluation />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/how" element={<HowItWorks />} />
               </Route>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
