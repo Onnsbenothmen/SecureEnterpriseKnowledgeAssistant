@@ -101,6 +101,7 @@ class Settings(BaseSettings):
     chunk_overlap_chars: int = 150
     default_top_k: int = 6
     fetch_k: int = 20
+    search_mode: Literal["dense", "sparse", "hybrid"] = "hybrid"
     max_top_k: int = 20
     answer_min_score: float = 0.5
     default_status: Literal["current", "superseded", "all"] = "current"

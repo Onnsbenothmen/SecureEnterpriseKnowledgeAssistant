@@ -1,0 +1,20 @@
+{
+  "base_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "epochs": 2,
+  "train_questions": 79,
+  "test_questions": 32,
+  "candidates_per_question": 21,
+  "seed": 42,
+  "baseline": {
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "mrr": 1.0,
+    "seconds_per_query": 3.474871596875005
+  },
+  "fine_tuned": {
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "mrr": 1.0,
+    "seconds_per_query": 2.451181531249972
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "questions": 28,
+  "candidates_per_question": 21,
+  "baseline": {
+    "recall_at_1": 0.75,
+    "recall_at_3": 0.9285714285714286,
+    "mrr": 0.8384353741496599,
+    "seconds_per_query": 3.4193983678570867
+  },
+  "fine_tuned": {
+    "recall_at_1": 0.6071428571428571,
+    "recall_at_3": 0.7857142857142857,
+    "mrr": 0.7034731950380445,
+    "seconds_per_query": 3.1396737035713937
+  }
+}

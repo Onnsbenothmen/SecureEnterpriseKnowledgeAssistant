@@ -12,6 +12,7 @@ from typing import Any
 
 from src.config import Settings, get_settings
 from src.ingestion.embeddings import Embedder, get_embedder
+from src.ingestion.hybrid import bm25_search, reciprocal_rank_fusion
 from src.ingestion.store import SearchHit, VectorStore, validate_embedder_matches_index
 from src.permissions.db import log_audit_event
 from src.permissions.rbac import (
@@ -153,7 +154,14 @@ def search_documents(
     validate_embedder_matches_index(settings, embedder)
     store = VectorStore(settings)
     candidate_k = max(top_k, settings.fetch_k) if settings.reranker_enabled else top_k
-    hits = store.query(embedder.embed_query(query), top_k=candidate_k, where=where)
+    mode = settings.search_mode
+    dense: list[SearchHit] = []
+    if mode != "sparse":
+        dense = store.query(embedder.embed_query(query), top_k=candidate_k, where=where)
+    hits = dense
+    if mode != "dense":
+        sparse = bm25_search(query, store.get_all(where), candidate_k)
+        hits = sparse if mode == "sparse" else reciprocal_rank_fusion([dense, sparse], candidate_k)
 
     authorized_hits = [hit for hit in hits if can_access_document(user, hit.metadata)]
     if len(authorized_hits) != len(hits):

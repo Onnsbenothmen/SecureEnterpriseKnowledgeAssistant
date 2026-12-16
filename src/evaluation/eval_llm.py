@@ -12,6 +12,9 @@ import time
 
 from src.agent.graph import run_agent
 from src.config import get_settings
+from src.evaluation import judge as judging
+from src.ingestion.embeddings import get_embedder
+from src.agent.llm import create_judge
 
 
 def main():
@@ -23,6 +26,17 @@ def main():
     lines = (settings.eval_dir / "qa_dataset.jsonl").read_text(encoding="utf-8").splitlines()
     records = [json.loads(line) for line in lines if line.strip()]
     records = random.Random(settings.random_seed).sample(records, min(args.limit, len(records)))
+
+    judge = create_judge(settings)
+    # Answer relevancy needs semantic embeddings; hash vectors are meaningless here.
+    try:
+        embedder = get_embedder(
+            settings.model_copy(update={"embedding_backend": "sentence-transformers"})
+        )
+        embedder.embed_query("test")
+    except Exception as exc:  # optional ML dependencies or model missing
+        embedder = None
+        print("Answer relevancy skipped:", exc)
 
     out = settings.results_dir / "llm_evaluation.json"
     cases = []
@@ -42,6 +56,20 @@ def main():
             "correct_document_cited": bool(cited & set(record["expected_doc_ids"])),
             "seconds": seconds,
         })
+        case = cases[-1]
+        case.update(question=record["question"], faithfulness=None, correctness=None,
+                    answer_relevancy=None)
+        if judge and not result.refused and not result.error:
+            context = "\n\n".join(item.text for item in result.retrieved)
+            try:
+                case["faithfulness"] = judging.faithfulness(judge, result.answer, context)
+                case["correctness"] = judging.correctness(
+                    judge, record["question"], result.answer, record["reference_answer"])
+                if embedder:
+                    case["answer_relevancy"] = judging.answer_relevancy(
+                        judge, embedder, record["question"], result.answer)
+            except Exception as exc:  # the judge is an external service
+                print("Judge error:", exc)
         n = len(cases)
         summary = {
             "provider": settings.llm_provider,
@@ -53,7 +81,12 @@ def main():
             "refusal_rate": sum(c["refused"] for c in cases) / n,
             "llm_errors": sum(c["error"] == "llm_error" for c in cases),
             "mean_seconds": sum(c["seconds"] for c in cases) / n,
+            "judge": settings.judge_model or settings.llm_model if judge else None,
         }
+        for name in ("faithfulness", "correctness", "answer_relevancy"):
+            values = [c[name] for c in cases if c[name] is not None]
+            summary[name] = sum(values) / len(values) if values else None
+            summary[name + "_scored"] = len(values)
         out.write_text(
             json.dumps({"summary": summary, "cases": cases}, indent=2, ensure_ascii=False),
             encoding="utf-8",
