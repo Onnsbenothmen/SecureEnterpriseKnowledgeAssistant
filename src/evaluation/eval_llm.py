@@ -47,10 +47,11 @@ def main():
         keywords = [k.lower() for k in record.get("answer_keywords", [])]
         answer = result.answer.lower()
         cited = {c.doc_id for c in result.citations}
+        refused = result.refused or answer.startswith("aucun document accessible")
         cases.append({
             "id": record["id"],
             "answer": result.answer,
-            "refused": result.refused,
+            "refused": refused,
             "error": result.error,
             "keyword_score": sum(k in answer for k in keywords) / len(keywords) if keywords else 0.0,
             "correct_document_cited": bool(cited & set(record["expected_doc_ids"])),
@@ -59,7 +60,7 @@ def main():
         case = cases[-1]
         case.update(question=record["question"], faithfulness=None, correctness=None,
                     answer_relevancy=None)
-        if judge and not result.refused and not result.error:
+        if judge and not refused and not result.error:
             context = "\n\n".join(item.text for item in result.retrieved)
             try:
                 case["faithfulness"] = judging.faithfulness(judge, result.answer, context)
