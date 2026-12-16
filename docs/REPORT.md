@@ -106,10 +106,31 @@ relevancy, correction, kappa._
 
 ### 4.4 Fine-tuning du reranker
 
-`python -m src.reranker.compare_finetuning` : séparation train/test par document,
-comparaison avant/après sur des documents jamais vus.
+Modèle : `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, 2 époques sur CPU
+(environ 11 minutes). Séparation train/test **par document** : 79 questions
+d'entraînement, 32 de test. Chaque question est classée parmi 21 passages.
 
-_À compléter avec `results/finetuning_comparison.json`._
+| Jeu de test | Modèle | Recall@1 | Recall@3 | MRR | s/question |
+|---|---|---|---|---|---|
+| 32 questions d'origine | Base | 1,000 | 1,000 | 1,000 | 3,47 |
+| 32 questions d'origine | Fine-tuné | 1,000 | 1,000 | 1,000 | 2,45 |
+| 28 questions reformulées | Base | 0,750 | 0,929 | 0,838 | 3,42 |
+| 28 questions reformulées | Fine-tuné | 0,607 | 0,786 | 0,703 | 3,14 |
+
+Les questions d'origine saturent à 1,0 et ne permettent pas de comparer. Un
+second jeu (`data/eval/hard_questions.jsonl`, `python -m src.reranker.evaluate_hard`)
+reformule les questions sur les mêmes documents de test, en évitant leur
+vocabulaire. Il a été rédigé avec l'aide d'un assistant IA, après le premier
+résultat et avant toute mesure sur ces questions.
+
+**Le fine-tuning dégrade le modèle** (Recall@1 : 21 bonnes réponses sur 28 avant,
+17 sur 28 après). Causes probables, non vérifiées : peu de données
+d'entraînement (79 questions), exemples négatifs peu variés et surapprentissage
+(perte d'entraînement de 0,017). Nous conservons donc le modèle de base. Le jeu
+de test est petit : les écarts sont à interpréter avec prudence.
+
+Pistes : davantage de questions reformulées à l'entraînement, négatifs plus
+difficiles, jeu de validation et taux d'apprentissage plus faible.
 
 ## 5. Limites
 
@@ -118,8 +139,8 @@ _À compléter avec `results/finetuning_comparison.json`._
   reste plus lent sur CPU.
 - Le `FakeLLM` est extractif : il ne reformule pas et peut répondre à partir
   d'un passage autorisé peu pertinent.
-- Le reranker cross-encoder et le fine-tuning sont fournis mais restent
-  optionnels ; les résultats de référence utilisent le reranker mock.
+- Le fine-tuning du reranker n'apporte pas de gain (section 4.4) ; les résultats
+  de recherche de la section 4.1 utilisent le reranker mock.
 - La connexion Streamlit est simulée ; l'authentification réelle et la gestion
   des sessions sont hors périmètre.
 - Le corpus est synthétique et de petite taille ; les chiffres ne se

@@ -1,0 +1,28 @@
+{"doc_id": "fin-budget-it", "query": "Combien d'argent est prévu pour l'hébergement en ligne l'an prochain ?"}
+{"doc_id": "fin-budget-it", "query": "Quelle somme sert à protéger l'informatique contre les attaques ?"}
+{"doc_id": "fin-deplacements", "query": "Je pars en mission à Lyon, combien touche-t-on par jour pour les repas et petits frais ?"}
+{"doc_id": "fin-deplacements", "query": "Est-ce que je peux prendre l'avion en business ?"}
+{"doc_id": "fin-subventions", "query": "Quel pourcentage de nos frais de recherche l'État nous rembourse-t-il ?"}
+{"doc_id": "fin-subventions", "query": "À partir de quelle somme une aide publique est-elle contrôlée chaque année ?"}
+{"doc_id": "fin-tresorerie", "query": "Combien de liquidités avons-nous en caisse ?"}
+{"doc_id": "fin-tresorerie", "query": "En dessous de quel niveau de cash faut-il s'inquiéter ?"}
+{"doc_id": "hr-absences-maladie", "query": "Je suis cloué au lit avec la grippe, en combien de temps dois-je prévenir ?"}
+{"doc_id": "hr-absences-maladie", "query": "Est-ce que je continue à être payé si je suis souffrant longtemps ?"}
+{"doc_id": "hr-prime-anciennete", "query": "Je suis là depuis une décennie, quel bonus de fidélité vais-je recevoir ?"}
+{"doc_id": "hr-prime-anciennete", "query": "À quel mois arrive la gratification liée aux années passées dans la boîte ?"}
+{"doc_id": "hr-teletravail-rh", "query": "Les gens des ressources humaines peuvent-ils bosser depuis chez eux souvent ?"}
+{"doc_id": "hr-teletravail-rh", "query": "Qu'est-ce que la société donne pour payer internet à l'équipe RH ?"}
+{"doc_id": "it-acces-systemes", "query": "Au bout de combien de temps d'inactivité un droit est-il coupé ?"}
+{"doc_id": "it-acces-systemes", "query": "Qui doit dire oui avant que j'obtienne l'entrée dans une application ?"}
+{"doc_id": "it-audit-logs", "query": "Pendant quelle durée garde-t-on les traces d'activité du système d'information ?"}
+{"doc_id": "it-audit-logs", "query": "Qui a le droit de lire les enregistrements non filtrés ?"}
+{"doc_id": "it-logiciels", "query": "Je voudrais mettre un programme sur mon PC, comment faire ?"}
+{"doc_id": "it-logiciels", "query": "Combien de temps avant que ma demande de nouvelle application soit traitée ?"}
+{"doc_id": "it-materiel", "query": "Mon portable est vieux, au bout de combien d'années me le change-t-on ?"}
+{"doc_id": "it-materiel", "query": "Mon ordinateur est tombé en panne, quand aurai-je une machine de remplacement ?"}
+{"doc_id": "it-vpn", "query": "Quel outil utiliser pour me relier au réseau de l'entreprise depuis la maison ?"}
+{"doc_id": "it-vpn", "query": "Après combien d'heures la connexion à distance se coupe-t-elle ?"}
+{"doc_id": "pol-donnees-personnelles", "query": "Pendant combien d'années garde-t-on le CV d'une personne non recrutée ?"}
+{"doc_id": "pol-donnees-personnelles", "query": "À qui écrire pour faire effacer les informations qui me concernent ?"}
+{"doc_id": "pol-mobilite", "query": "Je viens au bureau à bicyclette, est-ce que la société me verse quelque chose ?"}
+{"doc_id": "pol-mobilite", "query": "Quelle part de ma carte de métro est remboursée ?"}
