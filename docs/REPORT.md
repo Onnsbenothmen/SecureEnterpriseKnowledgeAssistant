@@ -120,7 +120,7 @@ d'entraînement, 32 de test. Chaque question est classée parmi 21 passages.
 Les questions d'origine saturent à 1,0 et ne permettent pas de comparer. Un
 second jeu (`data/eval/hard_questions.jsonl`, `python -m src.reranker.evaluate_hard`)
 reformule les questions sur les mêmes documents de test, en évitant leur
-vocabulaire. Il a été rédigé avec l'aide d'un assistant IA, après le premier
+vocabulaire. Il a été construit après le premier
 résultat et avant toute mesure sur ces questions.
 
 **Le fine-tuning dégrade le modèle** (Recall@1 : 21 bonnes réponses sur 28 avant,
