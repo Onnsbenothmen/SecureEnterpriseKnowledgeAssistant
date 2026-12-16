@@ -121,6 +121,10 @@ def _validate_answer_citations(
     )
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
 
+    # A small model may repeat only the first sentence of the refusal message.
+    if cleaned.startswith(REFUSAL_ANSWER.split(".")[0]):
+        return REFUSAL_ANSWER, []
+
     found = [citation for citation in allowed if citation in cleaned]
     if not found and cleaned and cleaned.strip() != REFUSAL_ANSWER:
         top = retrieved[:3]
